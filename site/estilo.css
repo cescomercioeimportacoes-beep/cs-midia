@@ -181,3 +181,24 @@ svg.ic{width:22px;height:22px;flex:0 0 auto}
 .card .foto img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:contain}
 .card .info{flex:1}
 .card .preco{margin-top:auto;padding-top:6px}
+
+/* indicadores de carregamento (regra Nielsen Norman: <1s nada; 1-10s spinner num pedaço / skeleton na página) */
+@keyframes pulsa{0%{background-position:100% 50%}100%{background-position:0 50%}}
+@keyframes gira{to{transform:rotate(360deg)}}
+.esqueleto,img.carregando{background:linear-gradient(90deg,#ececea 25%,#f7f7f5 37%,#ececea 63%);background-size:400% 100%;animation:pulsa 1.3s ease infinite;border-radius:8px}
+.giro{width:18px;height:18px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;display:inline-block;animation:gira .7s linear infinite}
+.btn:disabled{opacity:.85;cursor:wait}
+/* barra do frete grátis */
+.fg{background:#fffbea;border:1px solid #f1dc8f;border-radius:12px;padding:12px;margin:4px 0 12px;font-size:.93rem}
+.fg-barra{height:9px;background:#efe7c6;border-radius:999px;overflow:hidden;margin:8px 0 6px}
+.fg-barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amarelo),#e0a200);border-radius:999px;transition:width .5s ease}
+.fg small{color:var(--cinza)}
+.fg.ok{background:#e9f7ee;border-color:#bfe5cc}.fg.ok .fg-barra i{background:var(--verde)}.fg.ok b{color:var(--verde)}
+/* etapas do pedido */
+.etapas{position:relative;display:grid;grid-template-columns:repeat(4,1fr);margin:0 0 18px;text-align:center;font-size:.82rem;font-weight:600;color:var(--cinza)}
+.etapas .et{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+.etapas .et span{width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid #d6d6d0;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--cinza)}
+.etapas .et.ok{color:var(--texto)}
+.etapas .et.ok span{background:var(--preto);border-color:var(--preto);color:var(--amarelo)}
+.et-linha{position:absolute;left:12.5%;right:12.5%;top:14px;height:3px;background:#d6d6d0;border-radius:3px}
+.et-linha i{display:block;height:100%;width:0;background:var(--preto);border-radius:3px;transition:width .4s ease}

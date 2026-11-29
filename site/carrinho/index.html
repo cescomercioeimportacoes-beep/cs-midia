@@ -10,8 +10,8 @@
 <link rel="icon" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap">
-<link rel="stylesheet" href="/estilo.css?v=5353d3a8">
-<script src="/loja.js?v=5353d3a8" defer></script>
+<link rel="stylesheet" href="/estilo.css?v=e1875dfe">
+<script src="/loja.js?v=e1875dfe" defer></script>
 </head><body>
 <div class="aviso-topo"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg> Frete grátis acima de R$ 50 em SP e acima de R$ 100 nos outros estados</div>
 <header class="topo"><div class="wrap topo-in">
@@ -26,6 +26,7 @@
 <div class="wrap">
   <div class="migalha"><a href="/">Início</a> › <a href="/catalogo/">Produtos</a> › Carrinho</div>
   <h1 class="tit" style="font-size:1.7rem;margin-bottom:14px">Seu carrinho</h1>
+  <div class="etapas" id="etapas" style="display:none"><div class="et-linha"><i id="et-barra"></i></div><div class="et"><span>1</span>Carrinho</div><div class="et"><span>2</span>Frete</div><div class="et"><span>3</span>Entrega</div><div class="et"><span>4</span>Pagamento</div></div>
   <div id="vazio" class="caixa vazio" style="display:none"><div class="selo-ic grande"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg></div><h2>Seu carrinho está vazio</h2>
     <p>Escolha as ferramentas e elas aparecem aqui.</p><a class="btn btn-am" href="/catalogo/">Ver produtos</a></div>
   <div id="cheio" class="carrinho-grade" style="display:none">
@@ -33,7 +34,7 @@
       <div class="caixa"><h2>Produtos</h2><div id="itens"></div></div>
       <div class="caixa"><h2>1. Frete</h2>
         <input class="campo" id="cep" inputmode="numeric" placeholder="Seu CEP (ex.: 01001-000)" autocomplete="postal-code">
-        <button class="btn btn-esc btn-bloco" style="margin-top:6px" onclick="calcularFrete()">Calcular frete</button>
+        <button class="btn btn-esc btn-bloco" style="margin-top:6px" onclick="calcularFrete()" id="btfrete">Calcular frete</button>
         <div id="frete" style="margin-top:8px"></div></div>
       <div class="caixa"><h2>2. Dados para entrega</h2>
         <input class="campo" id="nome" placeholder="Nome completo" autocomplete="name">
@@ -46,6 +47,7 @@
         <label class="op"><input type="radio" name="pag" value="Cartão de crédito (link do Mercado Pago)"> <span><b>Cartão de crédito</b><br><small>em até 18x, pelo link do Mercado Pago</small></span></label></div>
     </div>
     <div class="caixa resumo"><h2>Resumo do pedido</h2>
+      <div class="fg" id="fg"><div id="fgtxt"></div><div class="fg-barra"><i id="fgbar"></i></div><small id="fgobs"></small></div>
       <div class="linha"><span>Produtos</span><span id="rsub"></span></div>
       <div class="linha"><span>Frete</span><span id="rfrete">calcule pelo CEP</span></div>
       <div class="linha total"><span>Total</span><span id="rtotal"></span></div>
@@ -69,6 +71,24 @@ const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 let PROD = {}, frete = null, escolhido = null;
 
+// barra do frete grátis: enche conforme o cliente adiciona produtos (mínimo de SP até saber o CEP)
+function barraFreteGratis(s) {
+  const minimo = frete ? frete.minimo : 50, ganhou = s > minimo;
+  const falta = Math.max(0, Math.round((minimo - s + 0.01) * 100) / 100);
+  $('fgbar').style.width = Math.min(100, (s / minimo) * 100) + '%';
+  $('fg').classList.toggle('ok', ganhou);
+  $('fgtxt').innerHTML = ganhou ? '<b>Você ganhou frete grátis!</b>' : `Faltam <b>${CS.fmt(falta)}</b> para o <b>frete grátis</b>`;
+  $('fgobs').textContent = frete ? (frete.sp ? 'para o estado de SP' : 'para o seu estado') : 'em SP (nos outros estados, acima de R$ 100)';
+}
+// etapas do pedido: Carrinho > Frete > Entrega > Pagamento
+function etapas() {
+  const freteOk = !!frete && (frete.gratis || !!escolhido);
+  const entregaOk = ['nome', 'rua', 'numero', 'bairro', 'cidade', 'uf'].every((id) => campo(id));
+  const feitas = [itens().length > 0, freteOk, entregaOk, freteOk && entregaOk];
+  document.querySelectorAll('.et').forEach((el, i) => el.classList.toggle('ok', feitas[i]));
+  const n = feitas.lastIndexOf(true) >= 0 ? feitas.filter(Boolean).length : 0;
+  $('et-barra').style.width = (Math.max(0, n - 1) / 3 * 100) + '%';
+}
 function itens() { const c = CS.ler(); return Object.keys(c).filter((id) => PROD[id]).map((id) => ({...PROD[id], id, q: c[id]})); }
 function subtotal() { return itens().reduce((s, p) => s + p.q * p.preco, 0); }
 function mudar(id, d) { const c = CS.ler(); CS.definir(id, (c[id] || 0) + d); frete = null; escolhido = null; $('frete').innerHTML = ''; desenhar(); }
@@ -76,11 +96,14 @@ function desenhar() {
   const its = itens();
   $('vazio').style.display = its.length ? 'none' : 'block';
   $('cheio').style.display = its.length ? '' : 'none';
-  $('itens').innerHTML = its.map((p) => `<div class="item"><a href="${p.url}"><img src="${p.foto}" alt=""></a>
+  $('etapas').style.display = its.length ? '' : 'none';
+  $('itens').innerHTML = its.map((p) => `<div class="item"><a href="${p.url}"><img class="carregando" onload="this.classList.remove('carregando')" src="${p.foto}" alt=""></a>
     <div><a class="n" href="${p.url}" style="text-decoration:none">${esc(p.nome)}</a><div class="pu">${CS.fmt(p.preco)} cada</div>
     <div class="qtd" style="margin-top:6px"><button onclick="mudar('${p.id}',-1)" aria-label="menos">−</button><span>${p.q}</span><button onclick="mudar('${p.id}',1)" aria-label="mais">+</button></div></div>
     <div class="lado"><b>${CS.fmt(p.q * p.preco)}</b><br><button class="rm" onclick="mudar('${p.id}',-99)">remover</button></div></div>`).join('');
   const s = subtotal();
+  barraFreteGratis(s);
+  etapas();
   const vf = frete ? (frete.gratis ? 0 : (escolhido ? escolhido.preco : null)) : null;
   $('rsub').textContent = CS.fmt(s);
   $('rfrete').textContent = vf === null ? 'calcule pelo CEP' : (vf === 0 ? 'Grátis' : CS.fmt(vf));
@@ -90,17 +113,21 @@ const cepEl = $('cep');
 cepEl.addEventListener('input', () => { let v = cepEl.value.replace(/\D/g, '').slice(0, 8); cepEl.value = v.length > 5 ? v.slice(0, 5) + '-' + v.slice(5) : v; });
 async function calcularFrete() {
   const lista = itens().map((p) => ({id: p.id, qtd: p.q}));
-  $('frete').innerHTML = '<p class="aviso">Calculando...</p>';
+  const bt = $('btfrete');
+  bt.disabled = true; bt.innerHTML = '<span class="giro"></span> Calculando...';
+  $('frete').innerHTML = '';
   try {
     const r = await fetch('/api/frete', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({cep: cepEl.value, itens: lista})});
     const d = await r.json();
     if (d.erro) { $('frete').innerHTML = `<p class="erro">${esc(d.erro)}</p>`; return; }
+    if (d.gratis) d.minimo = d.minimo || 50;
     frete = {...d, cep: cepEl.value}; escolhido = null;
     $('frete').innerHTML = d.gratis ? '<div class="gratis">Frete GRÁTIS para o seu CEP!</div>'
       : d.opcoes.map((o, i) => `<label class="op"><input type="radio" name="frete" onchange="escolher(${i})"><span><b>${esc(o.servico)}</b><br><small>chega em até ${o.prazo} dias úteis</small></span><span class="r">${CS.fmt(o.preco)}</span></label>`).join('')
-        + `<p class="aviso" style="margin-top:6px">Faltam <b>${CS.fmt(d.falta)}</b> em produtos para o frete sair grátis.</p>`;
+        + '';
     desenhar();
   } catch (e) { $('frete').innerHTML = '<p class="erro">Não consegui calcular agora. Tente de novo.</p>'; }
+  finally { bt.disabled = false; bt.textContent = 'Calcular frete'; }
 }
 function escolher(i) { escolhido = frete.opcoes[i]; desenhar(); }
 function campo(id) { return $(id).value.trim(); }
@@ -127,13 +154,20 @@ function concluir() {
   $('texto').value = texto; $('abrir').href = DIRECT; $('modal').style.display = 'flex';
   try { navigator.clipboard.writeText(texto); } catch (e) {}
 }
+['nome', 'rua', 'numero', 'bairro', 'cidade', 'uf'].forEach((id) => $(id).addEventListener('input', etapas));
+if (CS.total()) {
+  $('cheio').style.display = '';
+  $('itens').innerHTML = Array.from({length: Math.min(3, CS.total())}, () =>
+    '<div class="item"><div class="esqueleto" style="width:64px;height:64px"></div><div><div class="esqueleto" style="height:14px;width:80%"></div>'
+    + '<div class="esqueleto" style="height:12px;width:40%;margin-top:8px"></div></div><div class="esqueleto" style="height:16px;width:60px"></div></div>').join('');
+}
 fetch('/dados/produtos.json').then((r) => r.json()).then((d) => { PROD = d; desenhar(); });
 </script>
 
 </main>
 <footer class="rodape"><div class="wrap">
   <div class="rodape-in">
-    <div><img src="/logo-faixa.png" alt="C&amp;S"><p>Ferramentas com preço justo para obra, marcenaria, elétrica e limpeza pesada.
+    <div><img src="/logo-faixa.png" alt="C&amp;S"><p>Ferramentas de qualidade com preço de atacado para obra, marcenaria, elétrica e limpeza pesada.
       Envio para todo o Brasil.</p></div>
     <div><b>Loja</b><a href="/catalogo/">Todos os produtos</a><a href="/carrinho/">Carrinho</a>
       <a href="/catalogo/catalogo-cs.pdf">Catálogo em PDF</a></div>
