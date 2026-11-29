@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carrinho – C&amp;S Ferramentas</title>
+<meta name="description" content="Seu carrinho na loja C&amp;S.">
+<link rel="canonical" href="https://cescomercioeimportacoes.com.br/carrinho/">
+<meta property="og:type" content="website"><meta property="og:title" content="Carrinho – C&amp;S Ferramentas">
+<meta property="og:description" content="Seu carrinho na loja C&amp;S."><meta property="og:image" content="https://cescomercioeimportacoes.com.br/logo.jpg">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap">
+<link rel="stylesheet" href="/estilo.css">
+<script src="/loja.js" defer></script>
+</head><body>
+<div class="aviso-topo">🚚 Frete grátis acima de R$ 50 em SP e acima de R$ 100 nos outros estados</div>
+<header class="topo"><div class="wrap topo-in">
+  <a class="marca" href="/"><img src="/logo-faixa.png" alt="C&amp;S Comércio e Importações"></a>
+  <nav><a href="/">Início</a><a href="/catalogo/">Produtos</a><a href="https://www.instagram.com/ces_comercio_e_importacoes/">Instagram</a></nav>
+  <a class="cart" href="/carrinho/">🛒 Carrinho <span class="n-carrinho">0</span></a>
+</div></header>
+<main>
+<!-- Carrinho da loja C&S. Preenchido por scripts/site_gerar.py (marcadores DIRECT e WHATSAPP entre dois sublinhados).
+     O pedido vira uma mensagem que o próprio cliente envia (WhatsApp, ou direct do Instagram enquanto não houver WhatsApp).
+     Nada do cliente é guardado no site. -->
+<div class="wrap">
+  <div class="migalha"><a href="/">Início</a> › <a href="/catalogo/">Produtos</a> › Carrinho</div>
+  <h1 class="tit" style="font-size:1.7rem;margin-bottom:14px">Seu carrinho</h1>
+  <div id="vazio" class="caixa vazio" style="display:none"><div style="font-size:2.4rem">🛒</div><h2>Seu carrinho está vazio</h2>
+    <p>Escolha as ferramentas e elas aparecem aqui.</p><a class="btn btn-am" href="/catalogo/">Ver produtos</a></div>
+  <div id="cheio" class="carrinho-grade" style="display:none">
+    <div>
+      <div class="caixa"><h2>Produtos</h2><div id="itens"></div></div>
+      <div class="caixa"><h2>1. Frete</h2>
+        <input class="campo" id="cep" inputmode="numeric" placeholder="Seu CEP (ex.: 01001-000)" autocomplete="postal-code">
+        <button class="btn btn-esc btn-bloco" style="margin-top:6px" onclick="calcularFrete()">Calcular frete</button>
+        <div id="frete" style="margin-top:8px"></div></div>
+      <div class="caixa"><h2>2. Dados para entrega</h2>
+        <input class="campo" id="nome" placeholder="Nome completo" autocomplete="name">
+        <input class="campo" id="rua" placeholder="Rua / Avenida" autocomplete="address-line1">
+        <div class="duas"><input class="campo" id="numero" placeholder="Número"><input class="campo" id="compl" placeholder="Complemento (opcional)"></div>
+        <input class="campo" id="bairro" placeholder="Bairro">
+        <div class="duas"><input class="campo" id="cidade" placeholder="Cidade" autocomplete="address-level2"><input class="campo" id="uf" placeholder="UF" maxlength="2" autocomplete="address-level1"></div></div>
+      <div class="caixa"><h2>3. Pagamento</h2>
+        <label class="op"><input type="radio" name="pag" value="Pix" checked> <span><b>Pix</b></span></label>
+        <label class="op"><input type="radio" name="pag" value="Cartão de crédito (link do Mercado Pago)"> <span><b>Cartão de crédito</b><br><small>em até 18x, pelo link do Mercado Pago</small></span></label></div>
+    </div>
+    <div class="caixa resumo"><h2>Resumo do pedido</h2>
+      <div class="linha"><span>Produtos</span><span id="rsub"></span></div>
+      <div class="linha"><span>Frete</span><span id="rfrete">calcule pelo CEP</span></div>
+      <div class="linha total"><span>Total</span><span id="rtotal"></span></div>
+      <div id="msgerro"></div>
+      <button class="btn btn-am btn-bloco" style="margin-top:12px" onclick="concluir()" id="btconcluir">Concluir pedido</button>
+      <p class="aviso" style="margin-top:10px;text-align:center">Você envia o pedido para a gente, conferimos e mandamos o link de pagamento.</p>
+    </div>
+  </div>
+</div>
+<div class="modal" id="modal"><div class="janela">
+  <h2>Quase lá! 📩</h2>
+  <p style="margin:8px 0">Seu pedido foi <b>copiado</b>. Toque no botão abaixo e <b>cole a mensagem</b> no direct da C&amp;S.</p>
+  <a class="btn btn-am btn-bloco" id="abrir" href="#" target="_blank" rel="noopener" style="margin:10px 0">Abrir o direct da C&amp;S</a>
+  <p class="aviso">Se não colar sozinho, copie o texto:</p>
+  <textarea id="texto" readonly></textarea>
+  <button class="btn btn-cl btn-bloco" style="margin-top:10px" onclick="document.getElementById('modal').style.display='none'">Fechar</button>
+</div></div>
+<script>
+const DIRECT = "https://ig.me/m/ces_comercio_e_importacoes", WHATSAPP = "";
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+let PROD = {}, frete = null, escolhido = null;
+
+function itens() { const c = CS.ler(); return Object.keys(c).filter((id) => PROD[id]).map((id) => ({...PROD[id], id, q: c[id]})); }
+function subtotal() { return itens().reduce((s, p) => s + p.q * p.preco, 0); }
+function mudar(id, d) { const c = CS.ler(); CS.definir(id, (c[id] || 0) + d); frete = null; escolhido = null; $('frete').innerHTML = ''; desenhar(); }
+function desenhar() {
+  const its = itens();
+  $('vazio').style.display = its.length ? 'none' : 'block';
+  $('cheio').style.display = its.length ? '' : 'none';
+  $('itens').innerHTML = its.map((p) => `<div class="item"><a href="${p.url}"><img src="${p.foto}" alt=""></a>
+    <div><a class="n" href="${p.url}" style="text-decoration:none">${esc(p.nome)}</a><div class="pu">${CS.fmt(p.preco)} cada</div>
+    <div class="qtd" style="margin-top:6px"><button onclick="mudar('${p.id}',-1)" aria-label="menos">−</button><span>${p.q}</span><button onclick="mudar('${p.id}',1)" aria-label="mais">+</button></div></div>
+    <div class="lado"><b>${CS.fmt(p.q * p.preco)}</b><br><button class="rm" onclick="mudar('${p.id}',-99)">remover</button></div></div>`).join('');
+  const s = subtotal();
+  const vf = frete ? (frete.gratis ? 0 : (escolhido ? escolhido.preco : null)) : null;
+  $('rsub').textContent = CS.fmt(s);
+  $('rfrete').textContent = vf === null ? 'calcule pelo CEP' : (vf === 0 ? 'Grátis' : CS.fmt(vf));
+  $('rtotal').textContent = CS.fmt(s + (vf || 0));
+}
+const cepEl = $('cep');
+cepEl.addEventListener('input', () => { let v = cepEl.value.replace(/\D/g, '').slice(0, 8); cepEl.value = v.length > 5 ? v.slice(0, 5) + '-' + v.slice(5) : v; });
+async function calcularFrete() {
+  const lista = itens().map((p) => ({id: p.id, qtd: p.q}));
+  $('frete').innerHTML = '<p class="aviso">Calculando...</p>';
+  try {
+    const r = await fetch('/api/frete', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({cep: cepEl.value, itens: lista})});
+    const d = await r.json();
+    if (d.erro) { $('frete').innerHTML = `<p class="erro">${esc(d.erro)}</p>`; return; }
+    frete = {...d, cep: cepEl.value}; escolhido = null;
+    $('frete').innerHTML = d.gratis ? '<div class="gratis">🎉 Frete GRÁTIS para o seu CEP!</div>'
+      : d.opcoes.map((o, i) => `<label class="op"><input type="radio" name="frete" onchange="escolher(${i})"><span><b>${esc(o.servico)}</b><br><small>chega em até ${o.prazo} dias úteis</small></span><span class="r">${CS.fmt(o.preco)}</span></label>`).join('')
+        + `<p class="aviso" style="margin-top:6px">💡 Faltam <b>${CS.fmt(d.falta)}</b> em produtos para o frete sair grátis.</p>`;
+    desenhar();
+  } catch (e) { $('frete').innerHTML = '<p class="erro">Não consegui calcular agora. Tente de novo.</p>'; }
+}
+function escolher(i) { escolhido = frete.opcoes[i]; desenhar(); }
+function campo(id) { return $(id).value.trim(); }
+function concluir() {
+  const erro = (m) => { $('msgerro').innerHTML = `<p class="erro">${m}</p>`; };
+  const its = itens();
+  if (!its.length) return erro('Seu carrinho está vazio.');
+  if (!frete) { erro('Calcule o frete com o seu CEP (passo 1).'); return $('cep').focus(); }
+  if (!frete.gratis && !escolhido) return erro('Escolha uma opção de frete (passo 1).');
+  for (const [id, nome] of [['nome', 'o seu nome'], ['rua', 'a rua'], ['numero', 'o número'], ['bairro', 'o bairro'], ['cidade', 'a cidade'], ['uf', 'o estado (UF)']])
+    if (!campo(id)) { erro(`Preencha ${nome} (passo 2).`); return $(id).focus(); }
+  $('msgerro').innerHTML = '';
+  const s = subtotal(), vf = frete.gratis ? 0 : escolhido.preco;
+  const pag = document.querySelector('input[name=pag]:checked').value;
+  const d = new Date(), cod = 'CS' + String(d.getDate()).padStart(2, '0') + String(d.getMonth() + 1).padStart(2, '0') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  const texto = [`🛒 *Pedido C&S ${cod}*`, '', ...its.map((p) => `• ${p.q}x ${p.nome} – ${CS.fmt(p.q * p.preco)}`), '',
+    `Produtos: ${CS.fmt(s)}`,
+    frete.gratis ? 'Frete: GRÁTIS 🎉' : `Frete: ${escolhido.servico} (até ${escolhido.prazo} dias úteis) – ${CS.fmt(vf)}`,
+    `*Total: ${CS.fmt(s + vf)}*`, `Pagamento: ${pag}`, '',
+    `Nome: ${campo('nome')}`,
+    `Endereço: ${campo('rua')}, ${campo('numero')}${campo('compl') ? ' – ' + campo('compl') : ''}`,
+    `${campo('bairro')} – ${campo('cidade')}/${campo('uf').toUpperCase()} – CEP ${frete.cep}`].join('\n');
+  if (WHATSAPP) { location.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`; return; }
+  $('texto').value = texto; $('abrir').href = DIRECT; $('modal').style.display = 'flex';
+  try { navigator.clipboard.writeText(texto); } catch (e) {}
+}
+fetch('/dados/produtos.json').then((r) => r.json()).then((d) => { PROD = d; desenhar(); });
+</script>
+
+</main>
+<footer class="rodape"><div class="wrap">
+  <div class="rodape-in">
+    <div><img src="/logo-faixa.png" alt="C&amp;S"><p>Ferramentas com preço justo para obra, marcenaria, elétrica e limpeza pesada.
+      Envio para todo o Brasil.</p></div>
+    <div><b>Loja</b><a href="/catalogo/">Todos os produtos</a><a href="/carrinho/">Carrinho</a>
+      <a href="/catalogo/catalogo-cs.pdf">Catálogo em PDF</a></div>
+    <div><b>Atendimento</b><a href="https://ig.me/m/ces_comercio_e_importacoes">Direct do Instagram</a><a href="https://www.instagram.com/ces_comercio_e_importacoes/">@ces_comercio_e_importacoes</a>
+      <span>Pagamento: Pix ou cartão em até 18x</span></div>
+  </div>
+  <div class="copy">© C&amp;S Comércio e Importações · São Paulo – SP</div>
+</div></footer>
+</body></html>

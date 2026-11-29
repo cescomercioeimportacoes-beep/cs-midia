@@ -1,190 +1,42 @@
 <!doctype html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Loja C&amp;S – ferramentas (preços de 29/11/2026)</title>
-<meta name="description" content="Escolha as ferramentas, calcule o frete e faça o pedido na C&amp;S.">
-<meta property="og:title" content="Loja C&amp;S – ferramentas (preços de 29/11/2026)">
-<meta property="og:description" content="Escolha as ferramentas, calcule o frete e faça o pedido na C&amp;S.">
-<meta property="og:image" content="https://cescomercioeimportacoes.com.br/logo.jpg">
-<link rel="icon" href="../favicon.png">
-<style>
-:root{--preto:#0e0e0e;--preto2:#1c1c1c;--amarelo:#f5b800;--branco:#fff;--cinza:#b9b9b9}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--preto);color:var(--branco);font-family:"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
-a{color:inherit}
-.topo{display:flex;flex-direction:column;align-items:center;padding:28px 16px 8px;text-align:center}
-.topo img{width:min(420px,88vw);height:auto;border-radius:18px}
-h1{font-size:1.5rem;margin:14px 0 4px}
-.sub{color:var(--cinza);font-size:.98rem}
-.botoes{display:flex;flex-direction:column;gap:12px;width:min(460px,92vw);margin:22px auto}
-.bt{display:block;text-align:center;text-decoration:none;font-weight:800;font-size:1.08rem;padding:15px 18px;border-radius:14px}
-.bt.am{background:var(--amarelo);color:var(--preto)}
-.bt.cl{background:var(--preto2);border:2px solid #333;color:var(--branco)}
-.cond{width:min(460px,92vw);margin:6px auto 18px;background:var(--preto2);border-radius:14px;padding:14px 18px}
-.cond p{margin:6px 0}
-.paginas{display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 10px 20px}
-.paginas img{width:min(820px,100%);height:auto;border-radius:10px;background:#222}
-footer{color:var(--cinza);text-align:center;font-size:.85rem;padding:24px 16px 36px}
-</style>
+<title>Produtos – C&amp;S Ferramentas</title>
+<meta name="description" content="Brocas, discos, serrotes, escovas, alicates e mais, com frete grátis acima de R$ 50 em SP.">
+<link rel="canonical" href="https://cescomercioeimportacoes.com.br/catalogo/">
+<meta property="og:type" content="website"><meta property="og:title" content="Produtos – C&amp;S Ferramentas">
+<meta property="og:description" content="Brocas, discos, serrotes, escovas, alicates e mais, com frete grátis acima de R$ 50 em SP."><meta property="og:image" content="https://cescomercioeimportacoes.com.br/logo.jpg">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap">
+<link rel="stylesheet" href="/estilo.css">
+<script src="/loja.js" defer></script>
 </head><body>
-<!-- Loja da C&S (página /catalogo). Modelo preenchido por scripts/site_gerar.py:
-     marcadores PRODUTOS (JSON), DATA, DIRECT e WHATSAPP entre dois sublinhados (WHATSAPP só números, com DDI; vazio = direct do Instagram).
-     Nada do cliente é guardado no site: o pedido vira uma mensagem que o próprio cliente envia. -->
-<div class="topo"><a href="../"><img src="../logo.jpg" alt="C&amp;S" style="width:min(200px,46vw)"></a>
-<h1>Loja C&amp;S</h1><p class="sub">Escolha os produtos, calcule o frete e envie o pedido.<br>Preços atualizados em 29/11/2026.</p></div>
-<div class="cond"><p>🚚 Frete grátis acima de R$ 50 no estado de SP</p><p>📦 Frete grátis acima de R$ 100 nos outros estados</p><p>💳 Pix ou cartão em até 18x</p></div>
-<style>
-.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;width:min(980px,94vw);margin:0 auto}
-.cat{grid-column:1/-1;color:var(--amarelo);font-weight:800;margin:14px 2px 0;text-transform:uppercase;font-size:.92rem}
-.card{background:var(--preto2);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.card img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff}
-.card .info{padding:10px 10px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
-.card .n{font-size:.92rem;font-weight:700;line-height:1.25}.card .d{color:var(--cinza);font-size:.8rem}
-.card .p{font-size:1.15rem;font-weight:800;color:var(--amarelo);margin-top:auto}
-.qt{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
-.qt button{width:38px;height:38px;border-radius:10px;border:0;font-size:1.3rem;font-weight:800;background:#333;color:#fff}
-.qt button.mais{background:var(--amarelo);color:var(--preto)}.qt span{font-weight:800;font-size:1.05rem}
-.barra{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:2px solid var(--amarelo);padding:10px 14px;display:none;align-items:center;justify-content:space-between;gap:10px;z-index:9}
-.barra b{font-size:1.05rem}.barra a{background:var(--amarelo);color:var(--preto);font-weight:800;padding:12px 16px;border-radius:12px;text-decoration:none}
-.pedido{width:min(620px,94vw);margin:26px auto 120px;background:var(--preto2);border-radius:16px;padding:16px}
-.pedido h2{font-size:1.25rem;margin-bottom:10px}.pedido h3{font-size:1rem;margin:18px 0 8px;color:var(--amarelo)}
-.linha{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:.95rem}
-.campo{width:100%;font-size:1rem;padding:12px;border-radius:10px;border:2px solid #333;background:#111;color:#fff;margin:5px 0}
-.duas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.op{display:flex;align-items:center;gap:10px;background:#111;border:2px solid #333;border-radius:12px;padding:11px 12px;margin:6px 0;cursor:pointer}
-.op input{transform:scale(1.3)}.op .r{margin-left:auto;font-weight:800}.op small{color:var(--cinza)}
-.gratis{background:var(--amarelo);color:var(--preto);font-weight:800;border-radius:12px;padding:12px;text-align:center;margin:8px 0}
-.total{font-size:1.25rem;font-weight:800;border-top:1px solid #333;margin-top:10px;padding-top:10px}
-.aviso{color:var(--cinza);font-size:.9rem;text-align:center;margin:6px 0}.erro{color:#ff8a80;text-align:center;margin:8px 0}
-.btg{width:100%;border:0;cursor:pointer;margin-top:10px}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
-.modal .caixa{background:var(--preto2);border-radius:16px;padding:18px;width:min(520px,100%);max-height:90vh;overflow:auto}
-.modal textarea{width:100%;height:190px;background:#111;color:#fff;border:2px solid #333;border-radius:10px;padding:10px;font-size:.85rem}
-</style>
-<div class="grade" id="grade"></div>
-<div class="botoes"><a class="bt cl" href="catalogo-cs.pdf" download>⬇️ Baixar o catálogo em PDF</a></div>
-
-<div class="pedido" id="pedido">
-  <h2>🛒 Seu pedido</h2>
-  <div id="itens"><p class="aviso">Toque no <b>+</b> dos produtos para montar o pedido.</p></div>
-  <h3>1. Frete</h3>
-  <input class="campo" id="cep" inputmode="numeric" placeholder="Seu CEP (ex.: 01001-000)" autocomplete="postal-code">
-  <button class="bt cl btg" onclick="calcularFrete()">🚚 Calcular frete</button>
-  <div id="frete"></div>
-  <h3>2. Dados para entrega</h3>
-  <input class="campo" id="nome" placeholder="Nome completo" autocomplete="name">
-  <input class="campo" id="rua" placeholder="Rua / Avenida" autocomplete="address-line1">
-  <div class="duas"><input class="campo" id="numero" placeholder="Número"><input class="campo" id="compl" placeholder="Complemento (opcional)"></div>
-  <input class="campo" id="bairro" placeholder="Bairro">
-  <div class="duas"><input class="campo" id="cidade" placeholder="Cidade" autocomplete="address-level2"><input class="campo" id="uf" placeholder="UF" maxlength="2" autocomplete="address-level1"></div>
-  <h3>3. Pagamento</h3>
-  <label class="op"><input type="radio" name="pag" value="Pix" checked> Pix</label>
-  <label class="op"><input type="radio" name="pag" value="Cartão de crédito (link do Mercado Pago)"> Cartão de crédito <small>· em até 18x, pelo link do Mercado Pago</small></label>
-  <div class="total" id="total"></div>
-  <div id="msgerro"></div>
-  <button class="bt am btg" onclick="concluir()">✅ Concluir pedido</button>
-  <p class="aviso">Depois de enviar, a gente confere o pedido e manda o link de pagamento.</p>
+<div class="aviso-topo">🚚 Frete grátis acima de R$ 50 em SP e acima de R$ 100 nos outros estados</div>
+<header class="topo"><div class="wrap topo-in">
+  <a class="marca" href="/"><img src="/logo-faixa.png" alt="C&amp;S Comércio e Importações"></a>
+  <nav><a href="/">Início</a><a href="/catalogo/">Produtos</a><a href="https://www.instagram.com/ces_comercio_e_importacoes/">Instagram</a></nav>
+  <a class="cart" href="/carrinho/">🛒 Carrinho <span class="n-carrinho">0</span></a>
+</div></header>
+<main>
+<div class="wrap" id="topo-loja">
+  <div class="migalha"><a href="/">Início</a> › Produtos</div>
+  <h1 class="tit" style="font-size:1.8rem">Todos os produtos</h1>
+  <p class="aviso" style="margin:4px 0 12px">25 produtos · preços atualizados em 29/11/2026</p>
+  <div class="chips" style="position:sticky;top:66px;background:var(--fundo);z-index:5;padding-top:8px"><a class="ativo" href="#topo-loja">Todos</a><a href="#cat-obra">Obra</a><a href="#cat-corte-e-furacao">Corte e furação</a><a href="#cat-limpeza-pesada">Limpeza pesada</a><a href="#cat-pintura">Pintura</a><a href="#cat-eletrica">Elétrica</a><a href="#cat-manutencao">Manutenção</a><a href="#cat-transporte">Transporte</a></div>
+  <div class="grade"><div class="cat-tit" id="cat-obra">Obra</div><div class="card"><a class="foto" href="/produto/colher-de-pedreiro-com-cabo-de-madeira-7/"><img src="/img/colher-7/01-p.jpg" alt="Colher de pedreiro com cabo de madeira 7&quot;" loading="lazy"></a><div class="info"><a class="nome" href="/produto/colher-de-pedreiro-com-cabo-de-madeira-7/">Colher de pedreiro com cabo de madeira 7&quot;</a><div class="preco">R$ 13,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('colher-7')">Adicionar</button></div></div><div class="card"><a class="foto" href="/produto/colher-de-pedreiro-com-cabo-de-madeira-8/"><img src="/img/colher-8/01-p.jpg" alt="Colher de pedreiro com cabo de madeira 8&quot;" loading="lazy"></a><div class="info"><a class="nome" href="/produto/colher-de-pedreiro-com-cabo-de-madeira-8/">Colher de pedreiro com cabo de madeira 8&quot;</a><div class="preco">R$ 14,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('colher-8')">Adicionar</button></div></div><div class="card"><a class="foto" href="/produto/colher-de-pedreiro-com-cabo-de-madeira-9/"><img src="/img/colher-9/01-p.jpg" alt="Colher de pedreiro com cabo de madeira 9&quot;" loading="lazy"></a><div class="info"><a class="nome" href="/produto/colher-de-pedreiro-com-cabo-de-madeira-9/">Colher de pedreiro com cabo de madeira 9&quot;</a><div class="preco">R$ 15,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('colher-9')">Adicionar</button></div></div><div class="card"><a class="foto" href="/produto/prumo-de-centro-500-g/"><img src="/img/MLB5616705279/01-p.jpg" alt="Prumo de centro 500 g" loading="lazy"></a><div class="info"><a class="nome" href="/produto/prumo-de-centro-500-g/">Prumo de centro 500 g</a><div class="preco">R$ 29,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB5616705279')">Adicionar</button></div></div><div class="card"><a class="foto" href="/produto/disco-diamantado-segmentado-9-230-mm/"><img src="/img/MLB4994950769/01-p.jpg" alt="Disco diamantado segmentado 9&quot; (230 mm)" loading="lazy"></a><div class="info"><a class="nome" href="/produto/disco-diamantado-segmentado-9-230-mm/">Disco diamantado segmentado 9&quot; (230 mm)</a><div class="preco">R$ 35,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB4994950769')">Adicionar</button></div></div><div class="cat-tit" id="cat-corte-e-furacao">Corte e furação</div><div class="card"><a class="foto" href="/produto/serrote-18-45-cm-cabo-de-madeira/"><img src="/img/MLB7331379740/01-p.jpg" alt="Serrote 18&quot; (45 cm) cabo de madeira" loading="lazy"></a><div class="info"><a class="nome" href="/produto/serrote-18-45-cm-cabo-de-madeira/">Serrote 18&quot; (45 cm) cabo de madeira</a><div class="preco">R$ 24,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB7331379740')">Adicionar</button></div></div><div class="card"><a class="foto" href="/produto/serrote-18-45-cm-cabo-emborrachado/"><img src="/img/MLB5157062145/01-p.jpg" alt="Serrote 18&quot; (45 cm) cabo emborrachado" loading="lazy"></a><div class="info"><a class="nome" href="/produto/serrote-18-45-cm-cabo-emborrachado/">Serrote 18&quot; (45 cm) cabo emborrachado</a><div class="preco">R$ 25,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB5157062145')">Adicionar</button></div></div><div class="card"><a class="foto" href="/produto/disco-de-corte-para-madeira-4-110-mm/"><img src="/img/MLB7331387092/01-p.jpg" alt="Disco de corte para madeira 4&quot; (110 mm)" loading="lazy"></a><div class="info"><a class="nome" href="/produto/disco-de-corte-para-madeira-4-110-mm/">Disco de corte para madeira 4&quot; (110 mm)</a><div class="preco">R$ 12,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB7331387092')">Adicionar</button></div></div><div class="card"><a class="foto" href="/produto/jogo-de-brocas-aco-rapido-5-pecas/"><img src="/img/MLB7331293838/01-p.jpg" alt="Jogo de brocas aço rápido – 5 peças" loading="lazy"></a><div class="info"><a class="nome" href="/produto/jogo-de-brocas-aco-rapido-5-pecas/">Jogo de brocas aço rápido – 5 peças</a><div class="preco">R$ 25,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB7331293838')">Adicionar</button></div></div><div class="card"><a class="foto" href="/produto/kit-brocas-para-alvenaria-5-pecas/"><img src="/img/MLB7330870094/01-p.jpg" alt="Kit brocas para alvenaria – 5 peças" loading="lazy"></a><div class="info"><a class="nome" href="/produto/kit-brocas-para-alvenaria-5-pecas/">Kit brocas para alvenaria – 5 peças</a><div class="preco">R$ 17,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB7330870094')">Adicionar</button></div></div><div class="card"><a class="foto" href="/produto/kit-brocas-para-madeira-5-pecas/"><img src="/img/MLB5261885359/01-p.jpg" alt="Kit brocas para madeira – 5 peças" loading="lazy"></a><div class="info"><a class="nome" href="/produto/kit-brocas-para-madeira-5-pecas/">Kit brocas para madeira – 5 peças</a><div class="preco">R$ 13,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB5261885359')">Adicionar</button></div></div><div class="card"><a class="foto" href="/produto/jogo-de-brocas-chatas-6-pecas/"><img src="/img/MLB4991857551/01-p.jpg" alt="Jogo de brocas chatas – 6 peças" loading="lazy"></a><div class="info"><a class="nome" href="/produto/jogo-de-brocas-chatas-6-pecas/">Jogo de brocas chatas – 6 peças</a><div class="preco">R$ 14,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB4991857551')">Adicionar</button></div></div><div class="cat-tit" id="cat-limpeza-pesada">Limpeza pesada</div><div class="card"><a class="foto" href="/produto/kit-3-escovas-de-aco-grandes/"><img src="/img/MLB4966622395/01-p.jpg" alt="Kit 3 escovas de aço grandes" loading="lazy"></a><div class="info"><a class="nome" href="/produto/kit-3-escovas-de-aco-grandes/">Kit 3 escovas de aço grandes</a><div class="preco">R$ 15,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB4966622395')">Adicionar</button></div></div><div class="card"><a class="foto" href="/produto/kit-3-mini-escovas/"><img src="/img/MLB5611670363/01-p.jpg" alt="Kit 3 mini escovas" loading="lazy"></a><div class="info"><a class="nome" href="/produto/kit-3-mini-escovas/">Kit 3 mini escovas</a><div class="preco">R$ 15,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB5611670363')">Adicionar</button></div></div><div class="card"><a class="foto" href="/produto/escova-manual-de-aco/"><img src="/img/MLB5616748769/01-p.jpg" alt="Escova manual de aço" loading="lazy"></a><div class="info"><a class="nome" href="/produto/escova-manual-de-aco/">Escova manual de aço</a><div class="preco">R$ 14,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB5616748769')">Adicionar</button></div></div><div class="card"><a class="foto" href="/produto/kit-3-escovas-manuais-de-aco/"><img src="/img/MLB8059902718/01-p.jpg" alt="Kit 3 escovas manuais de aço" loading="lazy"></a><div class="info"><a class="nome" href="/produto/kit-3-escovas-manuais-de-aco/">Kit 3 escovas manuais de aço</a><div class="preco">R$ 25,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB8059902718')">Adicionar</button></div></div><div class="card"><a class="foto" href="/produto/escova-para-grelha-de-churrasqueira/"><img src="/img/MLB8060115838/01-p.jpg" alt="Escova para grelha de churrasqueira" loading="lazy"></a><div class="info"><a class="nome" href="/produto/escova-para-grelha-de-churrasqueira/">Escova para grelha de churrasqueira</a><div class="preco">R$ 14,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB8060115838')">Adicionar</button></div></div><div class="card"><a class="foto" href="/produto/raspador-com-laminas-extras/"><img src="/img/MLB7550469464/01-p.jpg" alt="Raspador com lâminas extras" loading="lazy"></a><div class="info"><a class="nome" href="/produto/raspador-com-laminas-extras/">Raspador com lâminas extras</a><div class="preco">R$ 13,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB7550469464')">Adicionar</button></div></div><div class="cat-tit" id="cat-pintura">Pintura</div><div class="card"><a class="foto" href="/produto/kit-5-pinceis-trinchas/"><img src="/img/MLB5617131157/01-p.jpg" alt="Kit 5 pincéis / trinchas" loading="lazy"></a><div class="info"><a class="nome" href="/produto/kit-5-pinceis-trinchas/">Kit 5 pincéis / trinchas</a><div class="preco">R$ 20,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB5617131157')">Adicionar</button></div></div><div class="cat-tit" id="cat-eletrica">Elétrica</div><div class="card"><a class="foto" href="/produto/kit-10-fitas-isolantes-coloridas/"><img src="/img/MLB5617254935/01-p.jpg" alt="Kit 10 fitas isolantes coloridas" loading="lazy"></a><div class="info"><a class="nome" href="/produto/kit-10-fitas-isolantes-coloridas/">Kit 10 fitas isolantes coloridas</a><div class="preco">R$ 18,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB5617254935')">Adicionar</button></div></div><div class="cat-tit" id="cat-manutencao">Manutenção</div><div class="card"><a class="foto" href="/produto/grampeador-manual-para-madeira/"><img src="/img/MLB7551245884/01-p.jpg" alt="Grampeador manual para madeira" loading="lazy"></a><div class="info"><a class="nome" href="/produto/grampeador-manual-para-madeira/">Grampeador manual para madeira</a><div class="preco">R$ 28,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB7551245884')">Adicionar</button></div></div><div class="card"><a class="foto" href="/produto/alicate-rebitador-manual/"><img src="/img/MLB5366257663/01-p.jpg" alt="Alicate rebitador manual" loading="lazy"></a><div class="info"><a class="nome" href="/produto/alicate-rebitador-manual/">Alicate rebitador manual</a><div class="preco">R$ 19,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB5366257663')">Adicionar</button></div></div><div class="card"><a class="foto" href="/produto/alicate-de-pressao-10/"><img src="/img/MLB7551489518/01-p.jpg" alt="Alicate de pressão 10&quot;" loading="lazy"></a><div class="info"><a class="nome" href="/produto/alicate-de-pressao-10/">Alicate de pressão 10&quot;</a><div class="preco">R$ 24,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB7551489518')">Adicionar</button></div></div><div class="card"><a class="foto" href="/produto/jogo-de-chaves-31-pecas/"><img src="/img/MLB5329332805/01-p.jpg" alt="Jogo de chaves 31 peças" loading="lazy"></a><div class="info"><a class="nome" href="/produto/jogo-de-chaves-31-pecas/">Jogo de chaves 31 peças</a><div class="preco">R$ 14,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB5329332805')">Adicionar</button></div></div><div class="cat-tit" id="cat-transporte">Transporte</div><div class="card"><a class="foto" href="/produto/kit-4-cintas-com-catraca-800-kg/"><img src="/img/MLB7282565768/01-p.jpg" alt="Kit 4 cintas com catraca 800 kg" loading="lazy"></a><div class="info"><a class="nome" href="/produto/kit-4-cintas-com-catraca-800-kg/">Kit 4 cintas com catraca 800 kg</a><div class="preco">R$ 42,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB7282565768')">Adicionar</button></div></div></div>
 </div>
-
-<div class="barra" id="barra"><b id="barratxt"></b><a href="#pedido">Ver pedido</a></div>
-<div class="modal" id="modal"><div class="caixa">
-  <h2>Quase lá! 📩</h2>
-  <p style="margin:8px 0">Seu pedido foi <b>copiado</b>. Toque no botão abaixo e <b>cole a mensagem</b> no direct da C&amp;S.</p>
-  <a class="bt am" id="abrir" href="#" target="_blank" rel="noopener" style="margin:10px 0">💬 Abrir o direct da C&amp;S</a>
-  <p class="aviso">Se não colar sozinho, copie o texto:</p>
-  <textarea id="texto" readonly></textarea>
-  <button class="bt cl btg" onclick="document.getElementById('modal').style.display='none'">Fechar</button>
-</div></div>
-
-<script>
-const PRODUTOS = [{"id": "colher-7", "categoria": "Obra", "nome": "Colher de pedreiro com cabo de madeira 7\"", "detalhe": "", "preco": 13.9, "foto": "shopee-colher"}, {"id": "colher-8", "categoria": "Obra", "nome": "Colher de pedreiro com cabo de madeira 8\"", "detalhe": "", "preco": 14.9, "foto": "shopee-colher"}, {"id": "colher-9", "categoria": "Obra", "nome": "Colher de pedreiro com cabo de madeira 9\"", "detalhe": "", "preco": 15.9, "foto": "shopee-colher"}, {"id": "MLB5616705279", "categoria": "Obra", "nome": "Prumo de centro 500 g", "detalhe": "Com corda de 2,5 m, para alinhamento", "preco": 29.9, "foto": "MLB5616705279"}, {"id": "MLB4994950769", "categoria": "Obra", "nome": "Disco diamantado segmentado 9\" (230 mm)", "detalhe": "Para concreto e pedra", "preco": 35.9, "foto": "MLB4994950769"}, {"id": "MLB7331379740", "categoria": "Corte e furação", "nome": "Serrote 18\" (45 cm) cabo de madeira", "detalhe": "Para madeira", "preco": 24.9, "foto": "MLB7331379740"}, {"id": "MLB5157062145", "categoria": "Corte e furação", "nome": "Serrote 18\" (45 cm) cabo emborrachado", "detalhe": "Para madeira", "preco": 25.9, "foto": "MLB5157062145"}, {"id": "MLB7331387092", "categoria": "Corte e furação", "nome": "Disco de corte para madeira 4\" (110 mm)", "detalhe": "24 dentes, furo 22,2 mm, para esmerilhadeira", "preco": 12.9, "foto": "MLB7331387092"}, {"id": "MLB7331293838", "categoria": "Corte e furação", "nome": "Jogo de brocas aço rápido – 5 peças", "detalhe": "Para metal", "preco": 25.9, "foto": "MLB7331293838"}, {"id": "MLB7330870094", "categoria": "Corte e furação", "nome": "Kit brocas para alvenaria – 5 peças", "detalhe": "Para concreto e alvenaria", "preco": 17.9, "foto": "MLB7330870094"}, {"id": "MLB5261885359", "categoria": "Corte e furação", "nome": "Kit brocas para madeira – 5 peças", "detalhe": "5 tamanhos", "preco": 13.9, "foto": "MLB5261885359"}, {"id": "MLB4991857551", "categoria": "Corte e furação", "nome": "Jogo de brocas chatas – 6 peças", "detalhe": "Para madeira, 10 a 25 mm", "preco": 14.9, "foto": "MLB4991857551"}, {"id": "MLB4966622395", "categoria": "Limpeza pesada", "nome": "Kit 3 escovas de aço grandes", "detalhe": "Cabo plástico", "preco": 15.9, "foto": "MLB4966622395"}, {"id": "MLB5611670363", "categoria": "Limpeza pesada", "nome": "Kit 3 mini escovas", "detalhe": "Aço e nylon, cabo plástico", "preco": 15.9, "foto": "MLB5611670363"}, {"id": "MLB5616748769", "categoria": "Limpeza pesada", "nome": "Escova manual de aço", "detalhe": "Cerdas de arame, multiuso", "preco": 14.9, "foto": "MLB5616748769"}, {"id": "MLB8059902718", "categoria": "Limpeza pesada", "nome": "Kit 3 escovas manuais de aço", "detalhe": "Cerdas de arame, multiuso", "preco": 25.9, "foto": "MLB8059902718"}, {"id": "MLB8060115838", "categoria": "Limpeza pesada", "nome": "Escova para grelha de churrasqueira", "detalhe": "Aço, com raspador", "preco": 14.9, "foto": "MLB8060115838"}, {"id": "MLB7550469464", "categoria": "Limpeza pesada", "nome": "Raspador com lâminas extras", "detalhe": "Piso, vidro e box", "preco": 13.9, "foto": "MLB7550469464"}, {"id": "MLB5617131157", "categoria": "Pintura", "nome": "Kit 5 pincéis / trinchas", "detalhe": "Para parede, tinta e uso geral", "preco": 20.9, "foto": "MLB5617131157"}, {"id": "MLB5617254935", "categoria": "Elétrica", "nome": "Kit 10 fitas isolantes coloridas", "detalhe": "5 m cada, antichama", "preco": 18.9, "foto": "MLB5617254935"}, {"id": "MLB7551245884", "categoria": "Manutenção", "nome": "Grampeador manual para madeira", "detalhe": "Reforçado, para estofado e tapeçaria", "preco": 28.9, "foto": "MLB7551245884"}, {"id": "MLB5366257663", "categoria": "Manutenção", "nome": "Alicate rebitador manual", "detalhe": "4 bicos", "preco": 19.9, "foto": "MLB5366257663"}, {"id": "MLB7551489518", "categoria": "Manutenção", "nome": "Alicate de pressão 10\"", "detalhe": "Mordente curvo, multiuso", "preco": 24.9, "foto": "MLB7551489518"}, {"id": "MLB5329332805", "categoria": "Manutenção", "nome": "Jogo de chaves 31 peças", "detalhe": "Allen, Phillips e estrela", "preco": 14.9, "foto": "MLB5329332805"}, {"id": "MLB7282565768", "categoria": "Transporte", "nome": "Kit 4 cintas com catraca 800 kg", "detalhe": "Amarração de carga", "preco": 42.9, "foto": "MLB7282565768"}];
-const DIRECT = "https://ig.me/m/ces_comercio_e_importacoes", WHATSAPP = "";
-const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-const slug = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-');
-const fmt = (v) => v.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
-const $ = (id) => document.getElementById(id);
-const qtd = {};
-let frete = null;      // {gratis, opcoes, minimo, sp, cep, subtotal}
-let freteEscolhido = null;
-
-function cartaz() {
-  let h = '', cat = null;
-  for (const p of PRODUTOS) {
-    if (p.categoria !== cat) { cat = p.categoria; h += `<div class="cat" id="cat-${slug(cat)}">${esc(cat)}</div>`; }
-    h += `<div class="card" id="p-${p.id}"><img src="fotos/${p.foto}.jpg" alt="${esc(p.nome)}" loading="lazy"><div class="info">
-      <div class="n">${esc(p.nome)}</div>${p.detalhe ? `<div class="d">${esc(p.detalhe)}</div>` : ''}<div class="p">${fmt(p.preco)}</div>
-      <div class="qt"><button onclick="mudar('${p.id}',-1)" aria-label="menos">−</button><span id="q-${p.id}">0</span>
-      <button class="mais" onclick="mudar('${p.id}',1)" aria-label="mais">+</button></div></div></div>`;
-  }
-  $('grade').innerHTML = h;
-}
-function itensPedido() { return PRODUTOS.filter((p) => qtd[p.id] > 0).map((p) => ({...p, q: qtd[p.id]})); }
-function subtotal() { return itensPedido().reduce((s, p) => s + p.q * p.preco, 0); }
-function mudar(id, d) {
-  qtd[id] = Math.max(0, Math.min(20, (qtd[id] || 0) + d));
-  $('q-' + id).textContent = qtd[id];
-  frete = null; freteEscolhido = null; $('frete').innerHTML = '';   // mudou o pedido: recalcular o frete
-  atualizar();
-}
-function atualizar() {
-  const its = itensPedido(), s = subtotal(), n = its.reduce((a, p) => a + p.q, 0);
-  $('itens').innerHTML = its.length ? its.map((p) => `<div class="linha"><span>${p.q}x ${esc(p.nome)}</span><span>${fmt(p.q * p.preco)}</span></div>`).join('')
-    + `<div class="linha"><b>Produtos</b><b>${fmt(s)}</b></div>` : '<p class="aviso">Toque no <b>+</b> dos produtos para montar o pedido.</p>';
-  $('barra').style.display = n ? 'flex' : 'none';
-  $('barratxt').textContent = `🛒 ${n} ${n === 1 ? 'item' : 'itens'} · ${fmt(s)}`;
-  const f = frete ? (frete.gratis ? 0 : (freteEscolhido ? freteEscolhido.preco : null)) : null;
-  $('total').innerHTML = s ? `Total: ${fmt(s + (f || 0))}${f === null ? ' <small class="aviso">+ frete</small>' : ''}` : '';
-}
-const cepEl = $('cep');
-cepEl.addEventListener('input', () => { let v = cepEl.value.replace(/\D/g, '').slice(0, 8); cepEl.value = v.length > 5 ? v.slice(0, 5) + '-' + v.slice(5) : v; });
-async function calcularFrete() {
-  const itens = itensPedido().map((p) => ({id: p.id, qtd: p.q}));
-  if (!itens.length) { $('frete').innerHTML = '<p class="erro">Escolha pelo menos um produto (toque no +).</p>'; return; }
-  $('frete').innerHTML = '<p class="aviso">Calculando...</p>';
-  try {
-    const r = await fetch('/api/frete', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({cep: cepEl.value, itens})});
-    const d = await r.json();
-    if (d.erro) { $('frete').innerHTML = `<p class="erro">${d.erro}</p>`; return; }
-    frete = {...d, cep: cepEl.value}; freteEscolhido = null;
-    if (d.gratis) { $('frete').innerHTML = '<div class="gratis">🎉 Frete GRÁTIS para o seu CEP!</div>'; }
-    else {
-      $('frete').innerHTML = d.opcoes.map((o, i) => `<label class="op"><input type="radio" name="frete" value="${i}" onchange="escolher(${i})">
-        <span>${o.servico}<br><small>chega em até ${o.prazo} dias úteis</small></span><span class="r">${fmt(o.preco)}</span></label>`).join('')
-        + `<p class="aviso">💡 Faltam ${fmt(d.falta)} em produtos para o frete sair grátis.</p>`;
-    }
-    atualizar();
-  } catch (e) { $('frete').innerHTML = '<p class="erro">Não consegui calcular agora. Tente de novo.</p>'; }
-}
-function escolher(i) { freteEscolhido = frete.opcoes[i]; atualizar(); }
-function campo(id) { return $(id).value.trim(); }
-function concluir() {
-  const erro = (m) => { $('msgerro').innerHTML = `<p class="erro">${m}</p>`; };
-  const its = itensPedido();
-  if (!its.length) return erro('Escolha pelo menos um produto.');
-  if (!frete) return erro('Calcule o frete com o seu CEP (passo 1).');
-  if (!frete.gratis && !freteEscolhido) return erro('Escolha uma opção de frete.');
-  for (const [id, nome] of [['nome', 'o seu nome'], ['rua', 'a rua'], ['numero', 'o número'], ['bairro', 'o bairro'], ['cidade', 'a cidade'], ['uf', 'o estado (UF)']])
-    if (!campo(id)) return erro(`Preencha ${nome}.`);
-  $('msgerro').innerHTML = '';
-  const s = subtotal(), vf = frete.gratis ? 0 : freteEscolhido.preco;
-  const pag = document.querySelector('input[name=pag]:checked').value;
-  const d = new Date(), cod = 'CS' + String(d.getDate()).padStart(2, '0') + String(d.getMonth() + 1).padStart(2, '0') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-  const linhas = [`🛒 *Pedido C&S ${cod}*`, '', ...its.map((p) => `• ${p.q}x ${p.nome} – ${fmt(p.q * p.preco)}`), '',
-    `Produtos: ${fmt(s)}`,
-    frete.gratis ? 'Frete: GRÁTIS 🎉' : `Frete: ${freteEscolhido.servico} (até ${freteEscolhido.prazo} dias úteis) – ${fmt(vf)}`,
-    `*Total: ${fmt(s + vf)}*`, `Pagamento: ${pag}`, '',
-    `Nome: ${campo('nome')}`,
-    `Endereço: ${campo('rua')}, ${campo('numero')}${campo('compl') ? ' – ' + campo('compl') : ''}`,
-    `${campo('bairro')} – ${campo('cidade')}/${campo('uf').toUpperCase()} – CEP ${frete.cep}`];
-  const texto = linhas.join('\n');
-  if (WHATSAPP) { location.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`; return; }
-  $('texto').value = texto; $('abrir').href = DIRECT; $('modal').style.display = 'flex';
-  try { navigator.clipboard.writeText(texto); } catch (e) {}
-}
-cartaz(); atualizar();
-if (location.hash) { const alvo = document.getElementById(location.hash.slice(1)); if (alvo) setTimeout(() => alvo.scrollIntoView({block: 'start'}), 50); }
-</script>
-
-<footer>C&amp;S Comércio e Importações · Ferramentas em geral · São Paulo – SP<br>
-Instagram <a href="https://www.instagram.com/ces_comercio_e_importacoes/">@ces_comercio_e_importacoes</a></footer>
+</main>
+<footer class="rodape"><div class="wrap">
+  <div class="rodape-in">
+    <div><img src="/logo-faixa.png" alt="C&amp;S"><p>Ferramentas com preço justo para obra, marcenaria, elétrica e limpeza pesada.
+      Envio para todo o Brasil.</p></div>
+    <div><b>Loja</b><a href="/catalogo/">Todos os produtos</a><a href="/carrinho/">Carrinho</a>
+      <a href="/catalogo/catalogo-cs.pdf">Catálogo em PDF</a></div>
+    <div><b>Atendimento</b><a href="https://ig.me/m/ces_comercio_e_importacoes">Direct do Instagram</a><a href="https://www.instagram.com/ces_comercio_e_importacoes/">@ces_comercio_e_importacoes</a>
+      <span>Pagamento: Pix ou cartão em até 18x</span></div>
+  </div>
+  <div class="copy">© C&amp;S Comércio e Importações · São Paulo – SP</div>
+</div></footer>
 </body></html>

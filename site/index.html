@@ -1,116 +1,80 @@
 <!doctype html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>C&amp;S Comércio e Importações – Ferramentas com preço justo</title>
-<meta name="description" content="Brocas, discos, serrotes, escovas e mais, com frete grátis acima de R$ 50 em SP. Pix ou cartão em até 18x.">
-<meta property="og:title" content="C&amp;S Comércio e Importações – Ferramentas com preço justo">
-<meta property="og:description" content="Brocas, discos, serrotes, escovas e mais, com frete grátis acima de R$ 50 em SP. Pix ou cartão em até 18x.">
-<meta property="og:image" content="https://cescomercioeimportacoes.com.br/logo.jpg">
-<link rel="icon" href="favicon.png">
-<style>
-:root{--preto:#0e0e0e;--preto2:#1c1c1c;--amarelo:#f5b800;--branco:#fff;--cinza:#b9b9b9}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--preto);color:var(--branco);font-family:"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
-a{color:inherit}
-.topo{display:flex;flex-direction:column;align-items:center;padding:28px 16px 8px;text-align:center}
-.topo img{width:min(420px,88vw);height:auto;border-radius:18px}
-h1{font-size:1.5rem;margin:14px 0 4px}
-.sub{color:var(--cinza);font-size:.98rem}
-.botoes{display:flex;flex-direction:column;gap:12px;width:min(460px,92vw);margin:22px auto}
-.bt{display:block;text-align:center;text-decoration:none;font-weight:800;font-size:1.08rem;padding:15px 18px;border-radius:14px}
-.bt.am{background:var(--amarelo);color:var(--preto)}
-.bt.cl{background:var(--preto2);border:2px solid #333;color:var(--branco)}
-.cond{width:min(460px,92vw);margin:6px auto 18px;background:var(--preto2);border-radius:14px;padding:14px 18px}
-.cond p{margin:6px 0}
-.paginas{display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 10px 20px}
-.paginas img{width:min(820px,100%);height:auto;border-radius:10px;background:#222}
-footer{color:var(--cinza);text-align:center;font-size:.85rem;padding:24px 16px 36px}
-</style>
+<title>C&amp;S Ferramentas – ferramentas com preço justo e frete grátis</title>
+<meta name="description" content="Brocas, discos, serrotes, escovas, alicates e mais. Frete grátis acima de R$ 50 em SP. Pix ou cartão em até 18x.">
+<link rel="canonical" href="https://cescomercioeimportacoes.com.br/">
+<meta property="og:type" content="website"><meta property="og:title" content="C&amp;S Ferramentas – ferramentas com preço justo e frete grátis">
+<meta property="og:description" content="Brocas, discos, serrotes, escovas, alicates e mais. Frete grátis acima de R$ 50 em SP. Pix ou cartão em até 18x."><meta property="og:image" content="https://cescomercioeimportacoes.com.br/logo.jpg">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap">
+<link rel="stylesheet" href="/estilo.css">
+<script src="/loja.js" defer></script>
 </head><body>
-<!-- Página inicial da C&S. Modelo preenchido por scripts/site_gerar.py:
-     marcadores CATEGORIAS, DESTAQUES (HTML), DIRECT e INSTAGRAM (entre dois sublinhados).
-     Regras: não prometer nota fiscal; não citar marketplaces pelo nome. -->
-<style>
-.wrap{width:min(1040px,92vw);margin:0 auto}
-.nav{display:flex;align-items:center;justify-content:space-between;padding:12px 0}
-.nav img{height:44px;width:auto;border-radius:8px}
-.nav a.lj{background:var(--amarelo);color:var(--preto);font-weight:800;text-decoration:none;padding:9px 14px;border-radius:10px}
-.hero{display:grid;grid-template-columns:1fr;gap:18px;align-items:center;padding:18px 0 8px}
-.hero h1{font-size:clamp(1.9rem,6.5vw,3.1rem);line-height:1.05;margin:0}
-.hero h1 span{color:var(--amarelo)}
-.hero p{color:var(--cinza);font-size:1.05rem;margin:12px 0 18px}
-.hero .ctas{display:flex;flex-direction:column;gap:10px}
-.hero .logo img{width:100%;max-width:min(440px,62vw);border-radius:22px;display:block;margin:0 auto;box-shadow:0 18px 40px rgba(245,184,0,.12)}
-@media(min-width:820px){.hero{grid-template-columns:1.1fr .9fr;padding:40px 0 20px}.hero .ctas{flex-direction:row}.hero .ctas .bt{flex:1}}
-.beneficios{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:22px 0}
-@media(min-width:820px){.beneficios{grid-template-columns:repeat(4,1fr)}}
-.ben{background:var(--preto2);border-radius:14px;padding:14px;border:1px solid #2a2a2a}
-.ben .ic{font-size:1.6rem}.ben b{display:block;margin:6px 0 2px}.ben small{color:var(--cinza)}
-.sec{margin:34px 0 10px}.sec h2{font-size:1.45rem}.sec h2 span{color:var(--amarelo)}
-.sec p.sub2{color:var(--cinza);margin-top:4px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.chips a{background:var(--preto2);border:1px solid #333;color:#fff;text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:700}
-.chips a:hover{border-color:var(--amarelo)}
-.dest{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
-@media(min-width:820px){.dest{grid-template-columns:repeat(3,1fr)}}
-.dest a{background:var(--preto2);border-radius:14px;overflow:hidden;text-decoration:none;color:#fff;display:flex;flex-direction:column}
-.dest img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff}
-.dest .t{padding:10px 12px 4px;font-weight:700;font-size:.95rem;line-height:1.25}
-.dest .pr{padding:0 12px 12px;color:var(--amarelo);font-weight:800;font-size:1.15rem}
-.passos{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
-@media(min-width:820px){.passos{grid-template-columns:repeat(3,1fr)}}
-.passo{background:var(--preto2);border-radius:14px;padding:16px;border-left:5px solid var(--amarelo)}
-.passo .n{font-size:1.6rem;font-weight:900;color:var(--amarelo)}.passo small{color:var(--cinza)}
-.insta{background:linear-gradient(135deg,#1c1c1c,#2a2300);border:1px solid #3a3000;border-radius:18px;padding:20px;margin:34px 0;text-align:center}
-.insta p{color:var(--cinza);margin:6px 0 14px}
-details{background:var(--preto2);border-radius:12px;padding:14px 16px;margin:8px 0}
-summary{cursor:pointer;font-weight:700}details p{color:var(--cinza);margin-top:8px}
-.fim{text-align:center;margin:36px 0 10px}
-</style>
-<div class="wrap">
-  <div class="nav"><img src="logo.jpg" alt="C&amp;S"><a class="lj" href="catalogo/">🛒 Loja</a></div>
-
-  <div class="hero">
-    <div>
-      <h1>Ferramentas de qualidade com <span>preço justo</span></h1>
-      <p>Brocas, discos, serrotes, escovas, pincéis, alicates e mais. Para obra, marcenaria, elétrica e limpeza pesada, com envio para todo o Brasil.</p>
-      <div class="ctas"><a class="bt am" href="catalogo/">🛒 Ver produtos e preços</a><a class="bt cl" href="catalogo/#pedido">🚚 Calcular o frete</a></div>
-    </div>
-    <div class="logo"><img src="logo.jpg" alt="C&amp;S Comércio e Importações – Ferramentas em geral"></div>
+<div class="aviso-topo">🚚 Frete grátis acima de R$ 50 em SP e acima de R$ 100 nos outros estados</div>
+<header class="topo"><div class="wrap topo-in">
+  <a class="marca" href="/"><img src="/logo-faixa.png" alt="C&amp;S Comércio e Importações"></a>
+  <nav><a href="/">Início</a><a href="/catalogo/">Produtos</a><a href="https://www.instagram.com/ces_comercio_e_importacoes/">Instagram</a></nav>
+  <a class="cart" href="/carrinho/">🛒 Carrinho <span class="n-carrinho">0</span></a>
+</div></header>
+<main>
+<!-- Página inicial da C&S. Preenchida por scripts/site_gerar.py (marcadores VITRINE, CATEGORIAS, DESTAQUES, DIRECT e
+     INSTAGRAM entre dois sublinhados). Regras: não prometer nota fiscal; não citar marketplaces pelo nome. -->
+<section class="hero"><div class="wrap hero-in">
+  <div>
+    <h1>Ferramentas de qualidade com <span>preço justo</span></h1>
+    <p>Brocas, discos, serrotes, escovas, alicates e mais, para obra, marcenaria, elétrica e limpeza pesada. Envio rápido para todo o Brasil.</p>
+    <div class="ctas"><a class="btn btn-am" href="/catalogo/">Ver todos os produtos</a><a class="btn btn-cl" style="background:transparent;color:#fff;border-color:#fff" href="/carrinho/">Calcular o frete</a></div>
   </div>
+  <div class="vitrine"><a href="/produto/kit-brocas-para-alvenaria-5-pecas/"><img src="/img/MLB7330870094/01-p.jpg" alt="Kit brocas para alvenaria – 5 peças"></a><a href="/produto/disco-diamantado-segmentado-9-230-mm/"><img src="/img/MLB4994950769/01-p.jpg" alt="Disco diamantado segmentado 9&quot; (230 mm)"></a><a href="/produto/kit-4-cintas-com-catraca-800-kg/"><img src="/img/MLB7282565768/01-p.jpg" alt="Kit 4 cintas com catraca 800 kg"></a><a href="/produto/prumo-de-centro-500-g/"><img src="/img/MLB5616705279/01-p.jpg" alt="Prumo de centro 500 g"></a></div>
+</div></section>
 
+<div class="wrap">
   <div class="beneficios">
     <div class="ben"><div class="ic">🚚</div><b>Frete grátis</b><small>Acima de R$ 50 em SP e de R$ 100 nos outros estados</small></div>
     <div class="ben"><div class="ic">💳</div><b>Pix ou cartão</b><small>Cartão em até 18x pelo Mercado Pago</small></div>
-    <div class="ben"><div class="ic">📦</div><b>Envio rápido</b><small>Postagem em até 1 dia útil, com código de rastreio</small></div>
-    <div class="ben"><div class="ic">💬</div><b>Atendimento direto</b><small>Fale com a gente pelo direct do Instagram</small></div>
+    <div class="ben"><div class="ic">📦</div><b>Envio rápido</b><small>Postagem em até 1 dia útil, com rastreio</small></div>
+    <div class="ben"><div class="ic">💬</div><b>Atendimento direto</b><small>Tire suas dúvidas com a gente</small></div>
   </div>
 
-  <div class="sec"><h2>Compre por <span>categoria</span></h2><div class="chips"><a href="catalogo/#cat-obra">Obra</a><a href="catalogo/#cat-corte-e-furacao">Corte e furação</a><a href="catalogo/#cat-limpeza-pesada">Limpeza pesada</a><a href="catalogo/#cat-pintura">Pintura</a><a href="catalogo/#cat-eletrica">Elétrica</a><a href="catalogo/#cat-manutencao">Manutenção</a><a href="catalogo/#cat-transporte">Transporte</a></div></div>
+  <div class="sec"><h2>Compre por <span>categoria</span></h2></div>
+  <div class="cats"><a href="/catalogo/#cat-obra"><img src="/img/colher-7/01-p.jpg" alt="">Obra</a><a href="/catalogo/#cat-corte-e-furacao"><img src="/img/MLB7331379740/01-p.jpg" alt="">Corte e furação</a><a href="/catalogo/#cat-limpeza-pesada"><img src="/img/MLB4966622395/01-p.jpg" alt="">Limpeza pesada</a><a href="/catalogo/#cat-pintura"><img src="/img/MLB5617131157/01-p.jpg" alt="">Pintura</a><a href="/catalogo/#cat-eletrica"><img src="/img/MLB5617254935/01-p.jpg" alt="">Elétrica</a><a href="/catalogo/#cat-manutencao"><img src="/img/MLB7551245884/01-p.jpg" alt="">Manutenção</a><a href="/catalogo/#cat-transporte"><img src="/img/MLB7282565768/01-p.jpg" alt="">Transporte</a></div>
 
-  <div class="sec"><h2>Mais <span>procurados</span></h2><p class="sub2">Toque no produto para ver na loja.</p><div class="dest"><a href="catalogo/#p-MLB7330870094"><img src="catalogo/fotos/MLB7330870094.jpg" alt="Kit brocas para alvenaria – 5 peças" loading="lazy"><div class="t">Kit brocas para alvenaria – 5 peças</div><div class="pr">R$ 17,90</div></a><a href="catalogo/#p-MLB4994950769"><img src="catalogo/fotos/MLB4994950769.jpg" alt="Disco diamantado segmentado 9&quot; (230 mm)" loading="lazy"><div class="t">Disco diamantado segmentado 9&quot; (230 mm)</div><div class="pr">R$ 35,90</div></a><a href="catalogo/#p-MLB7282565768"><img src="catalogo/fotos/MLB7282565768.jpg" alt="Kit 4 cintas com catraca 800 kg" loading="lazy"><div class="t">Kit 4 cintas com catraca 800 kg</div><div class="pr">R$ 42,90</div></a><a href="catalogo/#p-MLB5616705279"><img src="catalogo/fotos/MLB5616705279.jpg" alt="Prumo de centro 500 g" loading="lazy"><div class="t">Prumo de centro 500 g</div><div class="pr">R$ 29,90</div></a><a href="catalogo/#p-colher-8"><img src="catalogo/fotos/shopee-colher.jpg" alt="Colher de pedreiro com cabo de madeira 8&quot;" loading="lazy"><div class="t">Colher de pedreiro com cabo de madeira 8&quot;</div><div class="pr">R$ 14,90</div></a><a href="catalogo/#p-MLB5329332805"><img src="catalogo/fotos/MLB5329332805.jpg" alt="Jogo de chaves 31 peças" loading="lazy"><div class="t">Jogo de chaves 31 peças</div><div class="pr">R$ 14,90</div></a></div>
-    <div class="botoes" style="width:auto;margin:16px 0 0"><a class="bt am" href="catalogo/">Ver todos os produtos</a></div></div>
+  <div class="sec"><h2>Mais <span>procurados</span></h2><p class="sub2">Os favoritos de quem trabalha com obra e manutenção.</p></div>
+  <div class="grade"><div class="card"><a class="foto" href="/produto/kit-brocas-para-alvenaria-5-pecas/"><img src="/img/MLB7330870094/01-p.jpg" alt="Kit brocas para alvenaria – 5 peças" loading="lazy"></a><div class="info"><a class="nome" href="/produto/kit-brocas-para-alvenaria-5-pecas/">Kit brocas para alvenaria – 5 peças</a><div class="preco">R$ 17,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB7330870094')">Adicionar</button></div></div><div class="card"><a class="foto" href="/produto/disco-diamantado-segmentado-9-230-mm/"><img src="/img/MLB4994950769/01-p.jpg" alt="Disco diamantado segmentado 9&quot; (230 mm)" loading="lazy"></a><div class="info"><a class="nome" href="/produto/disco-diamantado-segmentado-9-230-mm/">Disco diamantado segmentado 9&quot; (230 mm)</a><div class="preco">R$ 35,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB4994950769')">Adicionar</button></div></div><div class="card"><a class="foto" href="/produto/kit-4-cintas-com-catraca-800-kg/"><img src="/img/MLB7282565768/01-p.jpg" alt="Kit 4 cintas com catraca 800 kg" loading="lazy"></a><div class="info"><a class="nome" href="/produto/kit-4-cintas-com-catraca-800-kg/">Kit 4 cintas com catraca 800 kg</a><div class="preco">R$ 42,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB7282565768')">Adicionar</button></div></div><div class="card"><a class="foto" href="/produto/prumo-de-centro-500-g/"><img src="/img/MLB5616705279/01-p.jpg" alt="Prumo de centro 500 g" loading="lazy"></a><div class="info"><a class="nome" href="/produto/prumo-de-centro-500-g/">Prumo de centro 500 g</a><div class="preco">R$ 29,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB5616705279')">Adicionar</button></div></div><div class="card"><a class="foto" href="/produto/colher-de-pedreiro-com-cabo-de-madeira-8/"><img src="/img/colher-8/01-p.jpg" alt="Colher de pedreiro com cabo de madeira 8&quot;" loading="lazy"></a><div class="info"><a class="nome" href="/produto/colher-de-pedreiro-com-cabo-de-madeira-8/">Colher de pedreiro com cabo de madeira 8&quot;</a><div class="preco">R$ 14,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('colher-8')">Adicionar</button></div></div><div class="card"><a class="foto" href="/produto/jogo-de-chaves-31-pecas/"><img src="/img/MLB5329332805/01-p.jpg" alt="Jogo de chaves 31 peças" loading="lazy"></a><div class="info"><a class="nome" href="/produto/jogo-de-chaves-31-pecas/">Jogo de chaves 31 peças</a><div class="preco">R$ 14,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB5329332805')">Adicionar</button></div></div><div class="card"><a class="foto" href="/produto/jogo-de-brocas-aco-rapido-5-pecas/"><img src="/img/MLB7331293838/01-p.jpg" alt="Jogo de brocas aço rápido – 5 peças" loading="lazy"></a><div class="info"><a class="nome" href="/produto/jogo-de-brocas-aco-rapido-5-pecas/">Jogo de brocas aço rápido – 5 peças</a><div class="preco">R$ 25,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB7331293838')">Adicionar</button></div></div><div class="card"><a class="foto" href="/produto/kit-3-escovas-de-aco-grandes/"><img src="/img/MLB4966622395/01-p.jpg" alt="Kit 3 escovas de aço grandes" loading="lazy"></a><div class="info"><a class="nome" href="/produto/kit-3-escovas-de-aco-grandes/">Kit 3 escovas de aço grandes</a><div class="preco">R$ 15,90</div><div class="parc">no Pix ou em até 18x no cartão</div><button class="btn btn-am add" onclick="CS.add('MLB4966622395')">Adicionar</button></div></div></div>
+  <div style="text-align:center;margin-top:18px"><a class="btn btn-esc" href="/catalogo/">Ver todos os produtos</a></div>
 
-  <div class="sec"><h2>Como <span>comprar</span></h2>
-    <div class="passos">
-      <div class="passo"><div class="n">1</div><b>Monte o pedido</b><br><small>Escolha os produtos na loja e calcule o frete pelo seu CEP.</small></div>
-      <div class="passo"><div class="n">2</div><b>Envie para a gente</b><br><small>Preencha a entrega, escolha Pix ou cartão e toque em "Concluir pedido".</small></div>
-      <div class="passo"><div class="n">3</div><b>Pague e receba</b><br><small>Mandamos o link de pagamento e postamos o pedido com código de rastreio.</small></div>
-    </div></div>
-
-  <div class="insta"><h2>📷 Dicas de ferramentas no Instagram</h2><p>Vídeos curtos mostrando qual ferramenta usar em cada serviço.</p>
-    <a class="bt am" href="https://www.instagram.com/ces_comercio_e_importacoes/" style="display:inline-block">Seguir @ces_comercio_e_importacoes</a></div>
-
-  <div class="sec"><h2>Dúvidas <span>frequentes</span></h2>
-    <details><summary>Como funciona o frete grátis?</summary><p>Pedidos acima de R$ 50 no estado de SP e acima de R$ 100 nos outros estados têm frete grátis. Abaixo disso, o frete é calculado pelo seu CEP na própria loja, com as opções de transportadora e prazo.</p></details>
-    <details><summary>Quais as formas de pagamento?</summary><p>Pix ou cartão de crédito em até 18x, pelo link de pagamento do Mercado Pago que a gente envia depois de conferir o pedido.</p></details>
-    <details><summary>Em quanto tempo o pedido chega?</summary><p>Postamos em até 1 dia útil depois do pagamento. O prazo da transportadora aparece no cálculo do frete, e você recebe o código de rastreio.</p></details>
-    <details><summary>Como tiro uma dúvida sobre um produto?</summary><p>É só chamar a gente no direct do Instagram. Respondemos o mais rápido possível.</p></details>
+  <div class="sec"><h2>Como <span>comprar</span></h2></div>
+  <div class="passos">
+    <div class="passo"><div class="n">1</div><b>Escolha os produtos</b><br><small>Adicione ao carrinho e calcule o frete pelo seu CEP.</small></div>
+    <div class="passo"><div class="n">2</div><b>Envie o pedido</b><br><small>Preencha a entrega, escolha Pix ou cartão e toque em "Concluir pedido".</small></div>
+    <div class="passo"><div class="n">3</div><b>Pague e receba</b><br><small>Mandamos o link de pagamento e postamos com código de rastreio.</small></div>
   </div>
 
-  <div class="fim"><a class="bt am" href="catalogo/" style="display:inline-block;padding:15px 28px">🛒 Ir para a loja</a></div>
+  <div class="faixa-insta">
+    <div><h2 class="tit">📷 Dicas de ferramentas no Instagram</h2><p>Vídeos curtos mostrando qual ferramenta usar em cada serviço.</p></div>
+    <a class="btn btn-am" href="https://www.instagram.com/ces_comercio_e_importacoes/">Seguir @ces_comercio_e_importacoes</a>
+  </div>
+
+  <div class="sec" style="margin-top:0"><h2>Dúvidas <span>frequentes</span></h2></div>
+  <details><summary>Como funciona o frete grátis?</summary><p>Pedidos acima de R$ 50 no estado de SP e acima de R$ 100 nos outros estados têm frete grátis. Abaixo disso, o frete é calculado pelo seu CEP no carrinho, com as opções de transportadora e prazo.</p></details>
+  <details><summary>Quais as formas de pagamento?</summary><p>Pix ou cartão de crédito em até 18x, pelo link de pagamento do Mercado Pago que a gente envia depois de conferir o pedido.</p></details>
+  <details><summary>Em quanto tempo o pedido chega?</summary><p>Postamos em até 1 dia útil depois do pagamento. O prazo da transportadora aparece no cálculo do frete, e você recebe o código de rastreio.</p></details>
+  <details><summary>Como tiro uma dúvida sobre um produto?</summary><p>É só chamar a gente no <a href="https://ig.me/m/ces_comercio_e_importacoes">direct do Instagram</a>. Respondemos o mais rápido possível.</p></details>
 </div>
 
-<footer>C&amp;S Comércio e Importações · Ferramentas em geral · São Paulo – SP<br>
-Instagram <a href="https://www.instagram.com/ces_comercio_e_importacoes/">@ces_comercio_e_importacoes</a></footer>
+</main>
+<footer class="rodape"><div class="wrap">
+  <div class="rodape-in">
+    <div><img src="/logo-faixa.png" alt="C&amp;S"><p>Ferramentas com preço justo para obra, marcenaria, elétrica e limpeza pesada.
+      Envio para todo o Brasil.</p></div>
+    <div><b>Loja</b><a href="/catalogo/">Todos os produtos</a><a href="/carrinho/">Carrinho</a>
+      <a href="/catalogo/catalogo-cs.pdf">Catálogo em PDF</a></div>
+    <div><b>Atendimento</b><a href="https://ig.me/m/ces_comercio_e_importacoes">Direct do Instagram</a><a href="https://www.instagram.com/ces_comercio_e_importacoes/">@ces_comercio_e_importacoes</a>
+      <span>Pagamento: Pix ou cartão em até 18x</span></div>
+  </div>
+  <div class="copy">© C&amp;S Comércio e Importações · São Paulo – SP</div>
+</div></footer>
 </body></html>
