@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calcule o frete – C&amp;S</title>
+<meta name="description" content="Calcule o frete dos produtos da C&amp;S pelo seu CEP.">
+<meta property="og:title" content="Calcule o frete – C&amp;S">
+<meta property="og:description" content="Calcule o frete dos produtos da C&amp;S pelo seu CEP.">
+<meta property="og:image" content="https://cescomercioeimportacoes.com.br/logo.jpg">
+<link rel="icon" href="../favicon.png">
+<style>
+:root{--preto:#0e0e0e;--preto2:#1c1c1c;--amarelo:#f5b800;--branco:#fff;--cinza:#b9b9b9}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--preto);color:var(--branco);font-family:"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+a{color:inherit}
+.topo{display:flex;flex-direction:column;align-items:center;padding:28px 16px 8px;text-align:center}
+.topo img{width:min(420px,88vw);height:auto;border-radius:18px}
+h1{font-size:1.5rem;margin:14px 0 4px}
+.sub{color:var(--cinza);font-size:.98rem}
+.botoes{display:flex;flex-direction:column;gap:12px;width:min(460px,92vw);margin:22px auto}
+.bt{display:block;text-align:center;text-decoration:none;font-weight:800;font-size:1.08rem;padding:15px 18px;border-radius:14px}
+.bt.am{background:var(--amarelo);color:var(--preto)}
+.bt.cl{background:var(--preto2);border:2px solid #333}
+.cond{width:min(460px,92vw);margin:6px auto 18px;background:var(--preto2);border-radius:14px;padding:14px 18px}
+.cond p{margin:6px 0}
+.paginas{display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 10px 20px}
+.paginas img{width:min(820px,100%);height:auto;border-radius:10px;background:#222}
+footer{color:var(--cinza);text-align:center;font-size:.85rem;padding:24px 16px 36px}
+</style>
+</head><body>
+<div class="topo"><a href="../"><img src="../logo.jpg" alt="C&amp;S" style="width:min(200px,46vw)"></a>
+<h1>Calcule o frete</h1><p class="sub">Escolha os produtos, digite o seu CEP e veja o valor e o prazo.</p></div>
+<div class="cond"><p>🚚 Frete grátis acima de R$ 50 no estado de SP</p><p>📦 Frete grátis acima de R$ 100 nos outros estados</p><p>💳 Pix ou cartão em até 18x</p></div>
+<style>
+.lista{width:min(560px,94vw);margin:0 auto}
+.cat{color:var(--amarelo);font-weight:800;margin:18px 4px 6px;text-transform:uppercase;font-size:.9rem}
+.prod{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--preto2);border-radius:12px;padding:10px 12px;margin:6px 0}
+.prod .n{font-size:.95rem}.prod .p{color:var(--cinza);font-size:.85rem}
+.qt{display:flex;align-items:center;gap:8px}.qt button{width:34px;height:34px;border-radius:10px;border:0;font-size:1.2rem;font-weight:800;background:#333;color:#fff}
+.qt span{min-width:18px;text-align:center;font-weight:800}
+.calc{position:sticky;bottom:0;background:var(--preto);padding:12px 0 16px;width:min(560px,94vw);margin:0 auto}
+.calc input{width:100%;font-size:1.1rem;padding:13px;border-radius:12px;border:2px solid #333;background:#111;color:#fff;margin:8px 0}
+.calc button.go{width:100%;border:0;cursor:pointer}
+#subtotal{color:var(--cinza);text-align:center;margin-top:6px}
+#resultado{width:min(560px,94vw);margin:8px auto 10px}
+.opcao{display:flex;justify-content:space-between;align-items:center;background:var(--preto2);border-radius:12px;padding:12px 14px;margin:6px 0}
+.opcao small{color:var(--cinza)}.gratis{background:var(--amarelo);color:var(--preto);font-weight:800;border-radius:12px;padding:14px;text-align:center;margin:8px 0}
+.aviso{text-align:center;color:var(--cinza)}.dica{text-align:center;margin:10px 0}
+</style>
+<div class="lista"><div class="cat">Obra</div><div class="prod"><div><div class="n">Colher de pedreiro com cabo de madeira 7&quot;</div><div class="p">R$ 13,90</div></div><div class="qt"><button onclick="mudar('colher-7',-1)">−</button><span id="q-colher-7">0</span><button onclick="mudar('colher-7',1)">+</button></div></div><div class="prod"><div><div class="n">Colher de pedreiro com cabo de madeira 8&quot;</div><div class="p">R$ 14,90</div></div><div class="qt"><button onclick="mudar('colher-8',-1)">−</button><span id="q-colher-8">0</span><button onclick="mudar('colher-8',1)">+</button></div></div><div class="prod"><div><div class="n">Colher de pedreiro com cabo de madeira 9&quot;</div><div class="p">R$ 15,90</div></div><div class="qt"><button onclick="mudar('colher-9',-1)">−</button><span id="q-colher-9">0</span><button onclick="mudar('colher-9',1)">+</button></div></div><div class="prod"><div><div class="n">Prumo de centro 500 g</div><div class="p">R$ 29,90</div></div><div class="qt"><button onclick="mudar('MLB5616705279',-1)">−</button><span id="q-MLB5616705279">0</span><button onclick="mudar('MLB5616705279',1)">+</button></div></div><div class="prod"><div><div class="n">Disco diamantado segmentado 9&quot; (230 mm)</div><div class="p">R$ 35,90</div></div><div class="qt"><button onclick="mudar('MLB4994950769',-1)">−</button><span id="q-MLB4994950769">0</span><button onclick="mudar('MLB4994950769',1)">+</button></div></div><div class="cat">Corte e furação</div><div class="prod"><div><div class="n">Serrote 18&quot; (45 cm) cabo de madeira</div><div class="p">R$ 24,90</div></div><div class="qt"><button onclick="mudar('MLB7331379740',-1)">−</button><span id="q-MLB7331379740">0</span><button onclick="mudar('MLB7331379740',1)">+</button></div></div><div class="prod"><div><div class="n">Serrote 18&quot; (45 cm) cabo emborrachado</div><div class="p">R$ 25,90</div></div><div class="qt"><button onclick="mudar('MLB5157062145',-1)">−</button><span id="q-MLB5157062145">0</span><button onclick="mudar('MLB5157062145',1)">+</button></div></div><div class="prod"><div><div class="n">Disco de corte para madeira 4&quot; (110 mm)</div><div class="p">R$ 12,90</div></div><div class="qt"><button onclick="mudar('MLB7331387092',-1)">−</button><span id="q-MLB7331387092">0</span><button onclick="mudar('MLB7331387092',1)">+</button></div></div><div class="prod"><div><div class="n">Jogo de brocas aço rápido – 5 peças</div><div class="p">R$ 25,90</div></div><div class="qt"><button onclick="mudar('MLB7331293838',-1)">−</button><span id="q-MLB7331293838">0</span><button onclick="mudar('MLB7331293838',1)">+</button></div></div><div class="prod"><div><div class="n">Kit brocas para alvenaria – 5 peças</div><div class="p">R$ 17,90</div></div><div class="qt"><button onclick="mudar('MLB7330870094',-1)">−</button><span id="q-MLB7330870094">0</span><button onclick="mudar('MLB7330870094',1)">+</button></div></div><div class="prod"><div><div class="n">Kit brocas para madeira – 5 peças</div><div class="p">R$ 13,90</div></div><div class="qt"><button onclick="mudar('MLB5261885359',-1)">−</button><span id="q-MLB5261885359">0</span><button onclick="mudar('MLB5261885359',1)">+</button></div></div><div class="prod"><div><div class="n">Jogo de brocas chatas – 6 peças</div><div class="p">R$ 14,90</div></div><div class="qt"><button onclick="mudar('MLB4991857551',-1)">−</button><span id="q-MLB4991857551">0</span><button onclick="mudar('MLB4991857551',1)">+</button></div></div><div class="cat">Limpeza pesada</div><div class="prod"><div><div class="n">Kit 3 escovas de aço grandes</div><div class="p">R$ 15,90</div></div><div class="qt"><button onclick="mudar('MLB4966622395',-1)">−</button><span id="q-MLB4966622395">0</span><button onclick="mudar('MLB4966622395',1)">+</button></div></div><div class="prod"><div><div class="n">Kit 3 mini escovas</div><div class="p">R$ 15,90</div></div><div class="qt"><button onclick="mudar('MLB5611670363',-1)">−</button><span id="q-MLB5611670363">0</span><button onclick="mudar('MLB5611670363',1)">+</button></div></div><div class="prod"><div><div class="n">Escova manual de aço</div><div class="p">R$ 14,90</div></div><div class="qt"><button onclick="mudar('MLB5616748769',-1)">−</button><span id="q-MLB5616748769">0</span><button onclick="mudar('MLB5616748769',1)">+</button></div></div><div class="prod"><div><div class="n">Kit 3 escovas manuais de aço</div><div class="p">R$ 25,90</div></div><div class="qt"><button onclick="mudar('MLB8059902718',-1)">−</button><span id="q-MLB8059902718">0</span><button onclick="mudar('MLB8059902718',1)">+</button></div></div><div class="prod"><div><div class="n">Escova para grelha de churrasqueira</div><div class="p">R$ 14,90</div></div><div class="qt"><button onclick="mudar('MLB8060115838',-1)">−</button><span id="q-MLB8060115838">0</span><button onclick="mudar('MLB8060115838',1)">+</button></div></div><div class="prod"><div><div class="n">Raspador com lâminas extras</div><div class="p">R$ 13,90</div></div><div class="qt"><button onclick="mudar('MLB7550469464',-1)">−</button><span id="q-MLB7550469464">0</span><button onclick="mudar('MLB7550469464',1)">+</button></div></div><div class="cat">Pintura</div><div class="prod"><div><div class="n">Kit 5 pincéis / trinchas</div><div class="p">R$ 20,90</div></div><div class="qt"><button onclick="mudar('MLB5617131157',-1)">−</button><span id="q-MLB5617131157">0</span><button onclick="mudar('MLB5617131157',1)">+</button></div></div><div class="cat">Elétrica</div><div class="prod"><div><div class="n">Kit 10 fitas isolantes coloridas</div><div class="p">R$ 18,90</div></div><div class="qt"><button onclick="mudar('MLB5617254935',-1)">−</button><span id="q-MLB5617254935">0</span><button onclick="mudar('MLB5617254935',1)">+</button></div></div><div class="cat">Manutenção</div><div class="prod"><div><div class="n">Grampeador manual para madeira</div><div class="p">R$ 28,90</div></div><div class="qt"><button onclick="mudar('MLB7551245884',-1)">−</button><span id="q-MLB7551245884">0</span><button onclick="mudar('MLB7551245884',1)">+</button></div></div><div class="prod"><div><div class="n">Alicate rebitador manual</div><div class="p">R$ 19,90</div></div><div class="qt"><button onclick="mudar('MLB5366257663',-1)">−</button><span id="q-MLB5366257663">0</span><button onclick="mudar('MLB5366257663',1)">+</button></div></div><div class="prod"><div><div class="n">Alicate de pressão 10&quot;</div><div class="p">R$ 24,90</div></div><div class="qt"><button onclick="mudar('MLB7551489518',-1)">−</button><span id="q-MLB7551489518">0</span><button onclick="mudar('MLB7551489518',1)">+</button></div></div><div class="prod"><div><div class="n">Jogo de chaves 31 peças</div><div class="p">R$ 14,90</div></div><div class="qt"><button onclick="mudar('MLB5329332805',-1)">−</button><span id="q-MLB5329332805">0</span><button onclick="mudar('MLB5329332805',1)">+</button></div></div><div class="cat">Transporte</div><div class="prod"><div><div class="n">Kit 4 cintas com catraca 800 kg</div><div class="p">R$ 42,90</div></div><div class="qt"><button onclick="mudar('MLB7282565768',-1)">−</button><span id="q-MLB7282565768">0</span><button onclick="mudar('MLB7282565768',1)">+</button></div></div></div>
+<div class="calc"><div id="subtotal"></div><input id="cep" inputmode="numeric" placeholder="Seu CEP (ex.: 01001-000)" autocomplete="postal-code">
+<button class="bt am go" onclick="calcular()">🚚 Calcular frete</button></div>
+<div id="resultado"></div>
+<script>const PRODUTOS = [{"id": "colher-7", "preco": 13.9}, {"id": "colher-8", "preco": 14.9}, {"id": "colher-9", "preco": 15.9}, {"id": "MLB5616705279", "preco": 29.9}, {"id": "MLB4994950769", "preco": 35.9}, {"id": "MLB7331379740", "preco": 24.9}, {"id": "MLB5157062145", "preco": 25.9}, {"id": "MLB7331387092", "preco": 12.9}, {"id": "MLB7331293838", "preco": 25.9}, {"id": "MLB7330870094", "preco": 17.9}, {"id": "MLB5261885359", "preco": 13.9}, {"id": "MLB4991857551", "preco": 14.9}, {"id": "MLB4966622395", "preco": 15.9}, {"id": "MLB5611670363", "preco": 15.9}, {"id": "MLB5616748769", "preco": 14.9}, {"id": "MLB8059902718", "preco": 25.9}, {"id": "MLB8060115838", "preco": 14.9}, {"id": "MLB7550469464", "preco": 13.9}, {"id": "MLB5617131157", "preco": 20.9}, {"id": "MLB5617254935", "preco": 18.9}, {"id": "MLB7551245884", "preco": 28.9}, {"id": "MLB5366257663", "preco": 19.9}, {"id": "MLB7551489518", "preco": 24.9}, {"id": "MLB5329332805", "preco": 14.9}, {"id": "MLB7282565768", "preco": 42.9}];
+const fmt = (v) => v.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+const qtd = {};
+function mudar(id, d) { qtd[id] = Math.max(0, Math.min(20, (qtd[id] || 0) + d)); document.getElementById('q-' + id).textContent = qtd[id]; total(); }
+function total() {
+  let s = 0; for (const p of PRODUTOS) s += (qtd[p.id] || 0) * p.preco;
+  document.getElementById('subtotal').textContent = s ? 'Produtos: ' + fmt(s) : '';
+}
+const cepEl = document.getElementById('cep');
+cepEl.addEventListener('input', () => { let v = cepEl.value.replace(/\D/g, '').slice(0, 8); cepEl.value = v.length > 5 ? v.slice(0, 5) + '-' + v.slice(5) : v; });
+async function calcular() {
+  const out = document.getElementById('resultado');
+  const itens = Object.entries(qtd).filter(([, q]) => q > 0).map(([id, q]) => ({id, qtd: q}));
+  if (!itens.length) { out.innerHTML = '<p class="aviso">Escolha pelo menos um produto (toque no +).</p>'; return; }
+  out.innerHTML = '<p class="aviso">Calculando...</p>';
+  try {
+    const r = await fetch('/api/frete', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({cep: cepEl.value, itens})});
+    const d = await r.json();
+    if (d.erro) { out.innerHTML = '<p class="aviso">' + d.erro + '</p>'; return; }
+    let h = '<p>Produtos: <b>' + fmt(d.subtotal) + '</b></p>';
+    if (d.gratis) h += '<div class="gratis">🎉 Frete GRÁTIS para o seu CEP!</div>';
+    else {
+      h += d.opcoes.map((o) => '<div class="opcao"><span>' + o.servico + '<small> · chega em até ' + o.prazo + ' dias úteis</small></span><b>' + fmt(o.preco) + '</b></div>').join('');
+      h += '<p class="dica">💡 Faltam ' + fmt(d.falta) + ' em produtos para o frete sair grátis.</p>';
+    }
+    h += '<a class="bt am" href="https://ig.me/m/ces_comercio_e_importacoes">💬 Quero comprar: chamar no direct</a>';
+    out.innerHTML = h;
+  } catch (e) { out.innerHTML = '<p class="aviso">Não consegui calcular agora. Tente de novo ou chame a gente no direct.</p>'; }
+}
+</script>
+<footer>C&amp;S Comércio e Importações · Ferramentas em geral · São Paulo – SP<br>
+Instagram <a href="https://www.instagram.com/ces_comercio_e_importacoes/">@ces_comercio_e_importacoes</a></footer>
+</body></html>
