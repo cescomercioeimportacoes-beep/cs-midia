@@ -154,6 +154,7 @@ function concluir() {
   $('texto').value = texto; $('abrir').href = DIRECT; $('modal').style.display = 'flex';
   try { navigator.clipboard.writeText(texto); } catch (e) {}
 }
+document.addEventListener('DOMContentLoaded', () => {  // espera o loja.js (carrinho) carregar
 ['nome', 'rua', 'numero', 'bairro', 'cidade', 'uf'].forEach((id) => $(id).addEventListener('input', etapas));
 if (CS.total()) {
   $('cheio').style.display = '';
@@ -162,6 +163,7 @@ if (CS.total()) {
     + '<div class="esqueleto" style="height:12px;width:40%;margin-top:8px"></div></div><div class="esqueleto" style="height:16px;width:60px"></div></div>').join('');
 }
 fetch('/dados/produtos.json').then((r) => r.json()).then((d) => { PROD = d; desenhar(); });
+});
 </script>
 
 </main>
