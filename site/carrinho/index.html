@@ -86,7 +86,7 @@ function etapas() {
   const entregaOk = ['nome', 'rua', 'numero', 'bairro', 'cidade', 'uf'].every((id) => campo(id));
   const feitas = [itens().length > 0, freteOk, entregaOk, freteOk && entregaOk];
   document.querySelectorAll('.et').forEach((el, i) => el.classList.toggle('ok', feitas[i]));
-  const n = feitas.lastIndexOf(true) >= 0 ? feitas.filter(Boolean).length : 0;
+  let n = 0; while (n < 4 && feitas[n]) n++;  // etapas concluídas em sequência
   $('et-barra').style.width = (Math.max(0, n - 1) / 3 * 100) + '%';
 }
 function itens() { const c = CS.ler(); return Object.keys(c).filter((id) => PROD[id]).map((id) => ({...PROD[id], id, q: c[id]})); }
