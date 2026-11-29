@@ -31,7 +31,7 @@
     <p>Escolha as ferramentas e elas aparecem aqui.</p><a class="btn btn-am" href="/catalogo/">Ver produtos</a></div>
   <div id="cheio" class="carrinho-grade" style="display:none">
     <div>
-      <div class="caixa"><h2>Produtos</h2><div id="itens"></div></div>
+      <div class="caixa"><h2>Produtos</h2><div id="itens"></div><div class="fg" id="fg" style="margin:10px 0 0"><div id="fgtxt"></div><div class="fg-barra"><i id="fgbar"></i></div><small id="fgobs"></small></div></div>
       <div class="caixa"><h2>1. Frete</h2>
         <input class="campo" id="cep" inputmode="numeric" placeholder="Seu CEP (ex.: 01001-000)" autocomplete="postal-code">
         <button class="btn btn-esc btn-bloco" style="margin-top:6px" onclick="calcularFrete()" id="btfrete">Calcular frete</button>
@@ -47,7 +47,6 @@
         <label class="op"><input type="radio" name="pag" value="Cartão de crédito (link do Mercado Pago)"> <span><b>Cartão de crédito</b><br><small>em até 18x, pelo link do Mercado Pago</small></span></label></div>
     </div>
     <div class="caixa resumo"><h2>Resumo do pedido</h2>
-      <div class="fg" id="fg"><div id="fgtxt"></div><div class="fg-barra"><i id="fgbar"></i></div><small id="fgobs"></small></div>
       <div class="linha"><span>Produtos</span><span id="rsub"></span></div>
       <div class="linha"><span>Frete</span><span id="rfrete">calcule pelo CEP</span></div>
       <div class="linha total"><span>Total</span><span id="rtotal"></span></div>
