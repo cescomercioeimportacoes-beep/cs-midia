@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="/estilo.css?v=aedeba85">
 <script src="/loja.js?v=aedeba85" defer></script>
 </head><body>
-<div class="aviso-topo"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg> Frete grátis acima de R$ 50 em SP e acima de R$ 100 nos outros estados</div>
+<div class="aviso-topo"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg> Frete grátis acima de R$ 100 para todo o Brasil</div>
 <header class="topo"><div class="wrap topo-in">
   <a class="marca" href="/"><img src="/logo-faixa.png" alt="C&amp;S Comércio e Importações"></a>
   <nav><a href="/">Início</a><a href="/catalogo/">Produtos</a><a href="https://www.instagram.com/ces_comercio_e_importacoes/">Instagram</a></nav>
@@ -70,14 +70,20 @@ const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 let PROD = {}, frete = null, escolhido = null;
 
-// barra do frete grátis: enche conforme o cliente adiciona produtos (mínimo de SP até saber o CEP)
+// barra do frete grátis: enche conforme o cliente adiciona produtos (R$ 100 para todo o Brasil; atacado paga o frete)
 function barraFreteGratis(s) {
-  const minimo = frete ? frete.minimo : 50, ganhou = s > minimo;
+  if (itens().some((p) => p.pu < p.preco)) {
+    $('fg').classList.remove('ok'); $('fgbar').style.width = '100%';
+    $('fgtxt').innerHTML = '<b>Pedido com preço de atacado</b>';
+    $('fgobs').textContent = 'No atacado o frete não é grátis: ele é calculado pelo seu CEP.';
+    return;
+  }
+  const minimo = 100, ganhou = s > minimo;
   const falta = Math.max(0, Math.round((minimo - s + 0.01) * 100) / 100);
   $('fgbar').style.width = Math.min(100, (s / minimo) * 100) + '%';
   $('fg').classList.toggle('ok', ganhou);
   $('fgtxt').innerHTML = ganhou ? '<b>Você ganhou frete grátis!</b>' : `Faltam <b>${CS.fmt(falta)}</b> para o <b>frete grátis</b>`;
-  $('fgobs').textContent = frete ? (frete.sp ? 'para o estado de SP' : 'para o seu estado') : 'em SP (nos outros estados, acima de R$ 100)';
+  $('fgobs').textContent = 'para todo o Brasil, em pedidos acima de R$ 100';
 }
 // etapas do pedido: Carrinho > Frete > Entrega > Pagamento
 function etapas() {
@@ -125,7 +131,7 @@ async function calcularFrete() {
     const r = await fetch('/api/frete', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({cep: cepEl.value, itens: lista})});
     const d = await r.json();
     if (d.erro) { $('frete').innerHTML = `<p class="erro">${esc(d.erro)}</p>`; return; }
-    if (d.gratis) d.minimo = d.minimo || 50;
+    if (d.gratis) d.minimo = d.minimo || 100;
     frete = {...d, cep: cepEl.value}; escolhido = null;
     $('frete').innerHTML = d.gratis ? '<div class="gratis">Frete GRÁTIS para o seu CEP!</div>'
       : d.opcoes.map((o, i) => `<label class="op"><input type="radio" name="frete" onchange="escolher(${i})"><span><b>${esc(o.servico)}</b><br><small>chega em até ${o.prazo} dias úteis</small></span><span class="r">${CS.fmt(o.preco)}</span></label>`).join('')

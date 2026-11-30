@@ -21,13 +21,14 @@ export async function onRequestPost({request, env}) {
 
   const resp = await env.ASSETS.fetch(new URL('/frete/produtos.json', request.url));
   const mapa = Object.fromEntries((await resp.json()).produtos.map((p) => [p.id, p]));
-  let subtotal = 0;
+  let subtotal = 0, atacado = false;
   const produtos = [];
   for (const it of (Array.isArray(corpo.itens) ? corpo.itens.slice(0, 40) : [])) {
     const p = mapa[it.id];
     const qtd = Math.max(0, Math.min(500, parseInt(it.qtd, 10) || 0));
     if (!p || !qtd) continue;
     const unit = (p.atacado || []).reduce((v, f) => (qtd >= f.qtd ? f.preco : v), p.preco);  // preço de atacado
+    if (unit < p.preco) atacado = true;  // pedido com preço de atacado: frete pago pelo cliente
     subtotal += unit * qtd;
     produtos.push({quantity: qtd, height: p.a, width: p.l, length: p.c, weight: p.kg});
   }
@@ -36,8 +37,8 @@ export async function onRequestPost({request, env}) {
 
   const prefixo = parseInt(cep.slice(0, 5), 10);
   const sp = prefixo >= 1000 && prefixo <= 19999; // CEPs do estado de SP: 01000-000 a 19999-999
-  const minimo = sp ? 50 : 100;
-  if (subtotal > minimo) return json({gratis: true, subtotal, sp, minimo});
+  const minimo = 100;  // frete grátis acima de R$ 100 para todo o Brasil (só varejo; decidido em 30/11/2026)
+  if (subtotal > minimo && !atacado) return json({gratis: true, subtotal, sp, minimo, atacado});
 
   if (!env.SUPERFRETE_TOKEN || !env.CEP_ORIGEM) return json({erro: 'Calculadora em manutenção. Chame a gente no direct!'}, 503);
   const seguro = subtotal >= SEGURO_MINIMO ? subtotal : 0;
@@ -61,7 +62,7 @@ export async function onRequestPost({request, env}) {
     .sort((a, b) => a.preco - b.preco)
     .slice(0, 4);
   if (!opcoes.length) return json({erro: 'Nenhuma transportadora atende esse CEP com esses produtos. Chame a gente no direct.'}, 404);
-  return json({gratis: false, subtotal, sp, minimo, falta: Math.round((minimo - subtotal + 0.01) * 100) / 100, opcoes});
+  return json({gratis: false, subtotal, sp, minimo, atacado, falta: Math.round((minimo - subtotal + 0.01) * 100) / 100, opcoes});
 }
 
 export function onRequest() {
