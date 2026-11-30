@@ -73,11 +73,12 @@ let PROD = {}, frete = null, escolhido = null;
 // barra do frete grátis: enche conforme o cliente adiciona produtos (R$ 100 para todo o Brasil; atacado paga o frete)
 function barraFreteGratis(s) {
   if (itens().some((p) => p.pu < p.preco)) {
-    $('fg').classList.remove('ok'); $('fgbar').style.width = '100%';
+    $('fg').classList.remove('ok'); $('fgbar').parentElement.style.display = 'none';
     $('fgtxt').innerHTML = '<b>Pedido com preço de atacado</b>';
     $('fgobs').textContent = 'No atacado o frete não é grátis: ele é calculado pelo seu CEP.';
     return;
   }
+  $('fgbar').parentElement.style.display = '';
   const minimo = 100, ganhou = s > minimo;
   const falta = Math.max(0, Math.round((minimo - s + 0.01) * 100) / 100);
   $('fgbar').style.width = Math.min(100, (s / minimo) * 100) + '%';
