@@ -10,7 +10,10 @@ const CS = (() => {
     const n = total();
     document.querySelectorAll('.n-carrinho').forEach((el) => { el.textContent = n; el.style.display = n ? 'inline-flex' : 'none'; });
   };
-  const definir = (id, q) => { const c = ler(); if (q <= 0) delete c[id]; else c[id] = Math.min(20, q); gravar(c); };
+  const MAX = 500;  // quantidade máxima por produto (atacado)
+  const definir = (id, q) => { const c = ler(); if (q <= 0) delete c[id]; else c[id] = Math.min(MAX, q); gravar(c); };
+  // preço por unidade conforme a quantidade (faixas de atacado: [{qtd, preco}], em ordem)
+  const unitario = (p, q) => (p.atacado || []).reduce((v, f) => (q >= f.qtd ? f.preco : v), p.preco);
   const add = (id, q = 1) => { const c = ler(); definir(id, (c[id] || 0) + q); aviso('Adicionado ao carrinho ✓'); };
   const fmt = (v) => v.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
   const aviso = (texto) => {
@@ -20,5 +23,5 @@ const CS = (() => {
     el.className = 'show'; clearTimeout(el._t); el._t = setTimeout(() => { el.className = ''; }, 2600);
   };
   document.addEventListener('DOMContentLoaded', contador);
-  return {ler, gravar, definir, add, fmt, contador, total};
+  return {ler, gravar, definir, add, fmt, contador, total, unitario, MAX};
 })();

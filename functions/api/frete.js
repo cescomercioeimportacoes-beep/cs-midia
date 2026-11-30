@@ -25,9 +25,10 @@ export async function onRequestPost({request, env}) {
   const produtos = [];
   for (const it of (Array.isArray(corpo.itens) ? corpo.itens.slice(0, 40) : [])) {
     const p = mapa[it.id];
-    const qtd = Math.max(0, Math.min(20, parseInt(it.qtd, 10) || 0));
+    const qtd = Math.max(0, Math.min(500, parseInt(it.qtd, 10) || 0));
     if (!p || !qtd) continue;
-    subtotal += p.preco * qtd;
+    const unit = (p.atacado || []).reduce((v, f) => (qtd >= f.qtd ? f.preco : v), p.preco);  // preço de atacado
+    subtotal += unit * qtd;
     produtos.push({quantity: qtd, height: p.a, width: p.l, length: p.c, weight: p.kg});
   }
   if (!produtos.length) return json({erro: 'Escolha pelo menos um produto.'}, 400);

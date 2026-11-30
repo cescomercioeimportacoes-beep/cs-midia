@@ -10,8 +10,8 @@
 <link rel="icon" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap">
-<link rel="stylesheet" href="/estilo.css?v=e1875dfe">
-<script src="/loja.js?v=e1875dfe" defer></script>
+<link rel="stylesheet" href="/estilo.css?v=aedeba85">
+<script src="/loja.js?v=aedeba85" defer></script>
 </head><body>
 <div class="aviso-topo"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg> Frete grátis acima de R$ 50 em SP e acima de R$ 100 nos outros estados</div>
 <header class="topo"><div class="wrap topo-in">
@@ -88,8 +88,14 @@ function etapas() {
   let n = 0; while (n < 4 && feitas[n]) n++;  // etapas concluídas em sequência
   $('et-barra').style.width = (Math.max(0, n - 1) / 3 * 100) + '%';
 }
-function itens() { const c = CS.ler(); return Object.keys(c).filter((id) => PROD[id]).map((id) => ({...PROD[id], id, q: c[id]})); }
-function subtotal() { return itens().reduce((s, p) => s + p.q * p.preco, 0); }
+function itens() { const c = CS.ler(); return Object.keys(c).filter((id) => PROD[id]).map((id) => ({...PROD[id], id, q: c[id], pu: CS.unitario(PROD[id], c[id])})); }
+function subtotal() { return Math.round(itens().reduce((s, p) => s + p.q * p.pu, 0) * 100) / 100; }
+// dica de atacado: "Leve mais 2 e pague R$ X cada"
+function dicaAtacado(p) {
+  const prox = (p.atacado || []).find((f) => f.qtd > p.q);
+  const atual = p.pu < p.preco ? `<span class="tag-at">preço de atacado</span>` : '';
+  return atual + (prox ? `<div class="dica-at">Leve mais ${prox.qtd - p.q} e pague ${CS.fmt(prox.preco)} cada</div>` : '');
+}
 function mudar(id, d) { const c = CS.ler(); CS.definir(id, (c[id] || 0) + d); frete = null; escolhido = null; $('frete').innerHTML = ''; desenhar(); }
 function desenhar() {
   const its = itens();
@@ -97,9 +103,9 @@ function desenhar() {
   $('cheio').style.display = its.length ? '' : 'none';
   $('etapas').style.display = its.length ? '' : 'none';
   $('itens').innerHTML = its.map((p) => `<div class="item"><a href="${p.url}"><img class="carregando" onload="this.classList.remove('carregando')" src="${p.foto}" alt=""></a>
-    <div><a class="n" href="${p.url}" style="text-decoration:none">${esc(p.nome)}</a><div class="pu">${CS.fmt(p.preco)} cada</div>
+    <div><a class="n" href="${p.url}" style="text-decoration:none">${esc(p.nome)}</a><div class="pu">${p.pu < p.preco ? `<s>${CS.fmt(p.preco)}</s> ` : ''}${CS.fmt(p.pu)} cada ${dicaAtacado(p)}</div>
     <div class="qtd" style="margin-top:6px"><button onclick="mudar('${p.id}',-1)" aria-label="menos">−</button><span>${p.q}</span><button onclick="mudar('${p.id}',1)" aria-label="mais">+</button></div></div>
-    <div class="lado"><b>${CS.fmt(p.q * p.preco)}</b><br><button class="rm" onclick="mudar('${p.id}',-99)">remover</button></div></div>`).join('');
+    <div class="lado"><b>${CS.fmt(p.q * p.pu)}</b><br><button class="rm" onclick="mudar('${p.id}',-99)">remover</button></div></div>`).join('');
   const s = subtotal();
   barraFreteGratis(s);
   etapas();
@@ -142,7 +148,7 @@ function concluir() {
   const s = subtotal(), vf = frete.gratis ? 0 : escolhido.preco;
   const pag = document.querySelector('input[name=pag]:checked').value;
   const d = new Date(), cod = 'CS' + String(d.getDate()).padStart(2, '0') + String(d.getMonth() + 1).padStart(2, '0') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-  const texto = [`🛒 *Pedido C&S ${cod}*`, '', ...its.map((p) => `• ${p.q}x ${p.nome} – ${CS.fmt(p.q * p.preco)}`), '',
+  const texto = [`🛒 *Pedido C&S ${cod}*`, '', ...its.map((p) => `• ${p.q}x ${p.nome}${p.pu < p.preco ? ` (atacado ${CS.fmt(p.pu)} cada)` : ''} – ${CS.fmt(p.q * p.pu)}`), '',
     `Produtos: ${CS.fmt(s)}`,
     frete.gratis ? 'Frete: GRÁTIS 🎉' : `Frete: ${escolhido.servico} (até ${escolhido.prazo} dias úteis) – ${CS.fmt(vf)}`,
     `*Total: ${CS.fmt(s + vf)}*`, `Pagamento: ${pag}`, '',
