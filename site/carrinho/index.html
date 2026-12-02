@@ -44,7 +44,7 @@
         <div class="duas"><input class="campo" id="cidade" placeholder="Cidade" autocomplete="address-level2"><input class="campo" id="uf" placeholder="UF" maxlength="2" autocomplete="address-level1"></div></div>
       <div class="caixa"><h2>3. Pagamento</h2>
         <label class="op"><input type="radio" name="pag" value="Pix" checked> <span><b>Pix</b></span></label>
-        <label class="op"><input type="radio" name="pag" value="Cartão de crédito (link do Mercado Pago)"> <span><b>Cartão de crédito</b><br><small>em até 18x, pelo link do Mercado Pago</small></span></label></div>
+        <label class="op"><input type="radio" name="pag" value="Cartão de crédito (link do Mercado Pago)"> <span><b>Cartão de crédito</b><br><small>em até 12x, pelo link do Mercado Pago</small></span></label></div>
     </div>
     <div class="caixa resumo"><h2>Resumo do pedido</h2>
       <div class="linha"><span>Produtos</span><span id="rsub"></span></div>
@@ -186,7 +186,7 @@ fetch('/dados/produtos.json').then((r) => r.json()).then((d) => { PROD = d; dese
     <div><b>Loja</b><a href="/catalogo/">Todos os produtos</a><a href="/carrinho/">Carrinho</a>
       <a href="/catalogo/catalogo-cs.pdf">Catálogo em PDF</a></div>
     <div><b>Atendimento</b><a href="https://wa.me/551152960325">WhatsApp</a><a href="https://ig.me/m/ces_comercio_e_importacoes">Direct do Instagram</a><a href="https://www.instagram.com/ces_comercio_e_importacoes/">@ces_comercio_e_importacoes</a>
-      <span>Pagamento: Pix ou cartão em até 18x</span></div>
+      <span>Pagamento: Pix ou cartão em até 12x</span></div>
   </div>
   <div class="copy">© C&amp;S Comércio e Importações · São Paulo – SP</div>
 </div></footer>
