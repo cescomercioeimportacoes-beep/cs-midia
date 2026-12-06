@@ -57,7 +57,7 @@ export async function onRequestPost({request, env}) {
   if (!r.ok) return json({erro: 'Não consegui calcular agora. Confira o CEP ou chame a gente no direct.'}, 502);
   const opcoes = (await r.json())
     .filter((s) => !s.has_error && !s.error && s.price)
-    .map((s) => ({servico: s.name, empresa: (s.company && s.company.name) || '', preco: Number(s.price),
+    .map((s) => ({id: Number(s.id), servico: s.name, empresa: (s.company && s.company.name) || '', preco: Number(s.price),
       prazo: Number(s.delivery_time || 0) + DIAS_POSTAGEM}))
     .sort((a, b) => a.preco - b.preco)
     .slice(0, 4);
