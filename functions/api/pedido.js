@@ -40,15 +40,15 @@ export async function onRequestPost({request, env}) {
   } else {
     let opcoes;
     try { opcoes = await cotar(env, cep, produtos, subtotal); } catch { return json({erro: 'Não consegui calcular o frete agora. Tente de novo.'}, 502); }
-    servico = opcoes.find((o) => o.id === Number(c.servico));
+    servico = opcoes.find((o) => o.opcao === String(c.servico));
     if (!servico) return json({erro: 'Escolha uma opção de frete válida.'}, 400);
     frete = servico.preco;
   }
   const sub_c = centavos(subtotal), fr_c = centavos(frete), cod = codigo();
   const r = await env.DB.prepare(`INSERT INTO pedidos (codigo,nome,email,telefone,documento,cep,rua,numero,compl,bairro,cidade,uf,
-      subtotal_c,frete_c,total_c,atacado,servico_id,servico_nome,prazo) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+      subtotal_c,frete_c,total_c,atacado,servico_id,servico_nome,prazo,opcao_frete) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
     .bind(cod, d.nome, d.email, d.telefone, d.documento, cep, d.rua, d.numero, d.compl, d.bairro, d.cidade, d.uf,
-      sub_c, fr_c, sub_c + fr_c, atacado ? 1 : 0, servico.id, servico.servico, servico.prazo).run();
+      sub_c, fr_c, sub_c + fr_c, atacado ? 1 : 0, servico.id, (servico.empresa && servico.provedor ? `${servico.empresa} ${servico.servico}` : servico.servico), servico.prazo, servico.opcao || null).run();
   const pid = r.meta.last_row_id;
   await env.DB.batch([
     ...itens.map((i) => env.DB.prepare('INSERT INTO itens (pedido_id,produto_id,nome,qtd,unit_c) VALUES (?,?,?,?,?)').bind(pid, i.produto_id, i.nome, i.qtd, i.unit_c)),

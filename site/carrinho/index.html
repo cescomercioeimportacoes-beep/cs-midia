@@ -136,7 +136,7 @@ async function calcularFrete() {
     if (d.gratis) d.minimo = d.minimo || 100;
     frete = {...d, cep: cepEl.value}; escolhido = null;
     $('frete').innerHTML = d.gratis ? '<div class="gratis">Frete GRÁTIS para o seu CEP!</div>'
-      : d.opcoes.map((o, i) => `<label class="op"><input type="radio" name="frete" onchange="escolher(${i})"><span><b>${esc(o.servico)}</b><br><small>chega em até ${o.prazo} dias úteis</small></span><span class="r">${CS.fmt(o.preco)}</span></label>`).join('')
+      : d.opcoes.map((o, i) => `<label class="op"><input type="radio" name="frete" onchange="escolher(${i})"><span><b>${esc(o.empresa && !o.servico.toLowerCase().includes(o.empresa.toLowerCase()) ? o.empresa + ' ' + o.servico : o.servico)}</b><br><small>chega em até ${o.prazo} dias úteis</small></span><span class="r">${CS.fmt(o.preco)}</span></label>`).join('')
         + '';
     desenhar();
   } catch (e) { $('frete').innerHTML = '<p class="erro">Não consegui calcular agora. Tente de novo.</p>'; }
@@ -159,7 +159,7 @@ async function concluir() {
   enviando = true; const bt = $('btconcluir'); bt.disabled = true; bt.innerHTML = '<span class="giro"></span> Enviando...';
   try {
     const r = await fetch('/api/pedido', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({
-      itens: its.map((p) => ({id: p.id, qtd: p.q})), cep: frete.cep, servico: escolhido ? escolhido.id : null,
+      itens: its.map((p) => ({id: p.id, qtd: p.q})), cep: frete.cep, servico: escolhido ? escolhido.opcao : null,
       cliente: {nome: campo('nome'), email: campo('email'), telefone: campo('telefone'), documento: campo('documento')},
       entrega: {rua: campo('rua'), numero: campo('numero'), compl: campo('compl'), bairro: campo('bairro'), cidade: campo('cidade'), uf: campo('uf')},
       aceite: true})});

@@ -1,7 +1,10 @@
 // Ações da área restrita do operacional. Chamado só pelo middleware (functions/_middleware.js), DEPOIS do login.
 // Copiado para cs-midia/functions/_lib/admin.js por scripts/site_gerar.py --loja.
 // Variáveis no Cloudflare: REMETENTE (JSON com o endereço de saída), SUPERFRETE_TOKEN (segredo), CEP_ORIGEM. Binding D1: DB.
-import {json, montarItens, cotar, soDigitos, limpa, CORREIOS, SEGURO_MINIMO, apiSF, cabSF} from './loja.js';
+import {json, montarItens, cotarSuperFrete, soDigitos, limpa, CORREIOS, SEGURO_MINIMO, apiSF, cabSF} from './loja.js';
+
+// Frete escolhido pela Frenet: não há token de parceiro, então a etiqueta é comprada à mão no painel da Frenet.
+const ehFrenet = (ped) => String(ped.opcao_frete || '').startsWith('fr:');
 
 // ---------- validações ----------
 export function chaveNfValida(ch) {                              // 44 dígitos com dígito verificador (módulo 11)
@@ -34,13 +37,14 @@ async function gerarEtiqueta(env, request, ped, quem) {
   if (!env.SUPERFRETE_TOKEN || !env.CEP_ORIGEM || !env.REMETENTE) return json({erro: 'SuperFrete ou endereço do remetente não configurados.'}, 503);
   if (ped.status === 'etiqueta_gerada' || ped.status === 'enviado') return json({erro: 'A etiqueta já foi gerada.'}, 409);
   if (ped.status !== 'nf_emitida') return json({erro: 'Emita a NF antes de gerar a etiqueta.'}, 409);
+  if (ehFrenet(ped)) return json({erro: 'Este frete é da Frenet: compre a etiqueta no painel da Frenet e registre o código de rastreio aqui.'}, 409);
   const remetente = JSON.parse(env.REMETENTE);
   let id = ped.etiqueta_id;                                          // se já existe no carrinho do SuperFrete, não cria outra
   try {
     if (!id) {
       const its = (await env.DB.prepare('SELECT produto_id,nome,qtd,unit_c FROM itens WHERE pedido_id=?').bind(ped.id).all()).results;
       const {produtos, subtotal} = await montarItens(env, request, its.map((i) => ({id: i.produto_id, qtd: i.qtd})));
-      const opcoes = await cotar(env, ped.cep, produtos, subtotal);
+      const opcoes = await cotarSuperFrete(env, ped.cep, produtos, subtotal);
       const op = ped.servico_id ? opcoes.find((o) => o.id === ped.servico_id) : opcoes.sort((a, b) => a.preco - b.preco)[0];
       if (!op || !op.caixa) return json({erro: 'O serviço de frete escolhido não está disponível agora. Veja no painel do SuperFrete.'}, 409);
       const correios = CORREIOS.includes(op.id);
@@ -55,7 +59,7 @@ async function gerarEtiqueta(env, request, ped, quem) {
       else corpo.products = its.map((i) => ({name: i.nome, quantity: i.qtd, unitary_value: i.unit_c / 100}));  // Jadlog/Loggi: declaração de conteúdo
       const c = await sf(env, '/api/v0/cart', corpo);
       id = c.id;
-      await env.DB.prepare('UPDATE pedidos SET etiqueta_id=?, servico_id=?, servico_nome=? WHERE id=?').bind(id, op.id, op.servico, ped.id).run();
+      await env.DB.prepare('UPDATE pedidos SET etiqueta_id=?, servico_id=? WHERE id=?').bind(id, op.id, ped.id).run();
     }
     const pago = await sf(env, '/api/v0/checkout', {orders: [id]});
     const linha = pago && pago.purchase && pago.purchase.orders && pago.purchase.orders[0];
@@ -89,6 +93,14 @@ async function acao(env, request, ped, qual, quem) {
     await evento(env, ped.id, quem, 'NF registrada', numero); return json({ok: true});
   }
   if (qual === 'etiqueta') return gerarEtiqueta(env, request, ped, quem);
+  if (qual === 'etiqueta_manual') {                                // etiqueta comprada fora (Frenet): só registra o rastreio
+    if (!ehFrenet(ped)) return json({erro: 'Este pedido usa a SuperFrete: use o botão Gerar etiqueta.'}, 409);
+    const rastreio = limpa(corpo.rastreio, 40);
+    if (rastreio.length < 8) return json({erro: 'Digite o código de rastreio da etiqueta comprada na Frenet.'}, 400);
+    const r = await mudar(env, ped.id, ['nf_emitida'], "status='etiqueta_gerada', rastreio=?", rastreio);
+    if (!r.meta.changes) return json({erro: 'Registre a NF antes e confira o status do pedido.'}, 409);
+    await evento(env, ped.id, quem, 'etiqueta registrada (Frenet, manual)', rastreio); return json({ok: true});
+  }
   if (qual === 'enviado') {
     const rastreio = limpa(corpo.rastreio, 40) || null;
     const r = await mudar(env, ped.id, ['etiqueta_gerada'], "status='enviado', enviado_em=datetime('now'), rastreio=COALESCE(?,rastreio)", rastreio);
@@ -106,7 +118,10 @@ async function acao(env, request, ped, qual, quem) {
     }
     await env.DB.prepare("UPDATE pedidos SET status='cancelado', obs=? WHERE id=?").bind(motivo, ped.id).run();
     await evento(env, ped.id, quem, 'cancelado', motivo);
-    return json({ok: true, aviso: ped.pago_em ? 'O pedido estava pago: faça o reembolso no gateway/banco.' : ''});
+    const avisos = [];
+    if (ped.pago_em) avisos.push('O pedido estava pago: faça o reembolso no gateway/banco.');
+    if (ehFrenet(ped) && ped.status === 'etiqueta_gerada') avisos.push('Cancele também a etiqueta no painel da Frenet.');
+    return json({ok: true, aviso: avisos.join(' ')});
   }
   return json({erro: 'Ação desconhecida.'}, 404);
 }

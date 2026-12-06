@@ -34,8 +34,11 @@ export async function montarItens(env, request, lista) {
   return {itens, produtos, atacado, subtotal: Math.round(subtotal * 100) / 100};
 }
 
-// Cota no SuperFrete. Devolve a lista de serviços (com id e as caixas sugeridas).
-export async function cotar(env, cep, produtos, subtotal) {
+export const MAX_OPCOES = 5;
+export const apiFR = (env) => env.FRENET_API || 'https://api.frenet.com.br';
+
+// Cota no SuperFrete. Devolve a lista de serviços (com id, a chave "opcao" e as caixas sugeridas).
+export async function cotarSuperFrete(env, cep, produtos, subtotal) {
   const seguro = subtotal >= SEGURO_MINIMO ? subtotal : 0;
   const r = await fetch(`${apiSF(env)}/api/v0/calculator`, {
     method: 'POST', headers: cabSF(env),
@@ -46,9 +49,52 @@ export async function cotar(env, cep, produtos, subtotal) {
   });
   if (!r.ok) throw new Error('cotacao');
   return (await r.json()).filter((s) => !s.has_error && !s.error && s.price).map((s) => ({
-    id: Number(s.id), servico: s.name, empresa: (s.company && s.company.name) || '', preco: Number(s.price),
+    provedor: 'sf', opcao: `sf:${Number(s.id)}`, id: Number(s.id), servico: s.name, empresa: (s.company && s.company.name) || '', preco: Number(s.price),
     prazo: Number(s.delivery_time || 0) + DIAS_POSTAGEM, caixa: (s.packages && s.packages[0] && s.packages[0].dimensions) ? {...s.packages[0].dimensions, weight: s.packages[0].weight} : null,
   }));
+}
+
+const numero = (v) => Number(String(v).replace(',', '.'));
+
+// Cota na Frenet (só cotação: a etiqueta da Frenet é comprada à mão no painel deles).
+export async function cotarFrenet(env, cep, produtos, subtotal) {
+  const r = await fetch(`${apiFR(env)}/shipping/quote`, {
+    method: 'POST', headers: {'token': env.FRENET_TOKEN, 'Content-Type': 'application/json', 'Accept': 'application/json'},
+    body: JSON.stringify({
+      SellerCEP: String(env.CEP_ORIGEM).replace(/\D/g, ''), RecipientCEP: cep, ShipmentInvoiceValue: subtotal, RecipientCountry: 'BR',
+      ShippingItemArray: produtos.map((p) => ({Weight: p.weight, Length: p.length, Height: p.height, Width: p.width, Quantity: p.quantity})),
+    }),
+  });
+  if (!r.ok) throw new Error('cotacao frenet');
+  const d = await r.json();
+  return (d.ShippingSevicesArray || []).filter((s) => !s.Error && numero(s.ShippingPrice) > 0 && s.ServiceCode).map((s) => ({
+    provedor: 'fr', opcao: `fr:${s.ServiceCode}`, id: null, servico: String(s.ServiceDescription || s.ServiceCode), empresa: String(s.Carrier || ''),
+    preco: numero(s.ShippingPrice), prazo: Number(s.DeliveryTime || 0) + DIAS_POSTAGEM, caixa: null,
+  }));
+}
+
+const norma = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+// Junta as cotações das duas empresas: tira repetidos (mesma transportadora e serviço, fica o mais barato) e devolve as MAX_OPCOES mais baratas.
+export function unir(listas) {
+  const melhor = new Map();
+  for (const o of listas.flat()) {
+    const k = norma(o.empresa) + '|' + norma(o.servico).replace(norma(o.empresa), '');
+    const atual = melhor.get(k);
+    if (!atual || o.preco < atual.preco || (o.preco === atual.preco && o.provedor === 'sf')) melhor.set(k, o);   // empate: prefere SuperFrete (etiqueta automática)
+  }
+  return [...melhor.values()].sort((a, b) => a.preco - b.preco).slice(0, MAX_OPCOES);
+}
+
+// Cota nas duas APIs ao mesmo tempo. Se uma falhar, usa a outra; só dá erro se as duas falharem.
+export async function cotar(env, cep, produtos, subtotal) {
+  const tarefas = [];
+  if (env.SUPERFRETE_TOKEN) tarefas.push(cotarSuperFrete(env, cep, produtos, subtotal));
+  if (env.FRENET_TOKEN) tarefas.push(cotarFrenet(env, cep, produtos, subtotal));
+  const res = await Promise.allSettled(tarefas);
+  const ok = res.filter((x) => x.status === 'fulfilled');
+  if (!ok.length) throw new Error('cotacao');
+  return unir(ok.map((x) => x.value));
 }
 
 // Limite contra pedidos falsos: no máximo 6 pedidos por IP e 80 no total por hora.

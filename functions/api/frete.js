@@ -1,13 +1,11 @@
 // Calculadora de frete do site da C&S (Cloudflare Pages Function: /api/frete).
 // Copiada para cs-midia/functions/api/frete.js por scripts/site_gerar.py.
 // Variáveis no Cloudflare (Settings > Variables and Secrets do projeto cs-site):
-//   SUPERFRETE_TOKEN (secreta) e CEP_ORIGEM (CEP de onde sai o pacote).
+//   SUPERFRETE_TOKEN e FRENET_TOKEN (secretas) e CEP_ORIGEM (CEP de onde sai o pacote).
 // O preço e as medidas vêm do produtos.json do próprio site (o cliente só manda id e quantidade).
 // Não guarda nada do cliente: o CEP só é usado para cotar.
 
-const SERVICOS = '1,2,17,3,31'; // PAC, SEDEX, Mini Envios, Jadlog, Loggi
-const SEGURO_MINIMO = 25.63;
-const DIAS_POSTAGEM = 1; // prazo da transportadora + 1 dia útil para postar
+import {cotar} from '../_lib/loja.js';
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), {
   status, headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'},
@@ -40,27 +38,10 @@ export async function onRequestPost({request, env}) {
   const minimo = 100;  // frete grátis acima de R$ 100 para todo o Brasil (só varejo; decidido em 30/11/2026)
   if (subtotal > minimo && !atacado) return json({gratis: true, subtotal, sp, minimo, atacado});
 
-  if (!env.SUPERFRETE_TOKEN || !env.CEP_ORIGEM) return json({erro: 'Calculadora em manutenção. Chame a gente no direct!'}, 503);
-  const seguro = subtotal >= SEGURO_MINIMO ? subtotal : 0;
-  const r = await fetch('https://api.superfrete.com/api/v0/calculator', {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${env.SUPERFRETE_TOKEN}`, 'User-Agent': 'CS-Site/1.0',
-      'Content-Type': 'application/json', 'Accept': 'application/json',
-    },
-    body: JSON.stringify({
-      from: {postal_code: String(env.CEP_ORIGEM).replace(/\D/g, '')}, to: {postal_code: cep}, services: SERVICOS,
-      options: {insurance_value: seguro, use_insurance_value: seguro > 0, own_hand: false, receipt: false},
-      products: produtos,
-    }),
-  });
-  if (!r.ok) return json({erro: 'Não consegui calcular agora. Confira o CEP ou chame a gente no direct.'}, 502);
-  const opcoes = (await r.json())
-    .filter((s) => !s.has_error && !s.error && s.price)
-    .map((s) => ({id: Number(s.id), servico: s.name, empresa: (s.company && s.company.name) || '', preco: Number(s.price),
-      prazo: Number(s.delivery_time || 0) + DIAS_POSTAGEM}))
-    .sort((a, b) => a.preco - b.preco)
-    .slice(0, 4);
+  if ((!env.SUPERFRETE_TOKEN && !env.FRENET_TOKEN) || !env.CEP_ORIGEM) return json({erro: 'Calculadora em manutenção. Chame a gente no direct!'}, 503);
+  let opcoes;   // as 5 mais baratas entre SuperFrete e Frenet (cotação em lib.js, a mesma do pedido)
+  try { opcoes = (await cotar(env, cep, produtos, subtotal)).map(({opcao, servico, empresa, preco, prazo}) => ({opcao, servico, empresa, preco, prazo})); }
+  catch { return json({erro: 'Não consegui calcular agora. Confira o CEP ou chame a gente no direct.'}, 502); }
   if (!opcoes.length) return json({erro: 'Nenhuma transportadora atende esse CEP com esses produtos. Chame a gente no direct.'}, 404);
   return json({gratis: false, subtotal, sp, minimo, atacado, falta: Math.round((minimo - subtotal + 0.01) * 100) / 100, opcoes});
 }
