@@ -77,6 +77,25 @@ async function gerarEtiqueta(env, request, ped, quem) {
   }
 }
 
+// Pede a emissão da NF-e: o GitHub Actions (que guarda o certificado A1) emite e devolve o resultado em /api/nfe.
+async function emitirNfe(env, ped, quem) {
+  if (!env.GITHUB_TOKEN || !env.GITHUB_REPO || !env.NFE_SEGREDO) return json({erro: 'Emissão automática não configurada. Registre a NF à mão.'}, 503);
+  if (ped.status !== 'pago') return json({erro: 'A NF só pode ser emitida em pedido pago e sem NF.'}, 409);
+  const r = await env.DB.prepare("UPDATE pedidos SET nfe_status='solicitada', nfe_erro=NULL WHERE id=? AND status='pago' AND (nfe_status IS NULL OR nfe_status IN ('erro','hom_ok','solicitada'))").bind(ped.id).run();
+  if (!r.meta.changes) return json({erro: 'A emissão já está em andamento.'}, 409);
+  try {
+    const resp = await fetch(`https://api.github.com/repos/${env.GITHUB_REPO}/actions/workflows/nfe.yml/dispatches`, {
+      method: 'POST', headers: {authorization: `Bearer ${env.GITHUB_TOKEN}`, accept: 'application/vnd.github+json', 'user-agent': 'cs-loja', 'x-github-api-version': '2022-11-28', 'content-type': 'application/json'},
+      body: JSON.stringify({ref: 'main', inputs: {pedido: ped.codigo}})});
+    if (!resp.ok) throw new Error(`GitHub ${resp.status}`);
+  } catch (e) {
+    await env.DB.prepare("UPDATE pedidos SET nfe_status='erro', nfe_erro=? WHERE id=?").bind(`Não consegui acionar a emissão (${e.message}).`, ped.id).run();
+    await evento(env, ped.id, quem, 'erro ao acionar a NF-e', String(e.message).slice(0, 200));
+    return json({erro: 'Não consegui acionar a emissão. Tente de novo ou registre a NF à mão.'}, 502);
+  }
+  await evento(env, ped.id, quem, 'emissão da NF-e solicitada'); return json({ok: true});
+}
+
 async function acao(env, request, ped, qual, quem) {
   if (!(request.headers.get('content-type') || '').includes('application/json')) return json({erro: 'Pedido inválido.'}, 400);  // barra envio de outros sites (CSRF)
   const corpo = request.method === 'POST' ? await request.json().catch(() => ({})) : {};
@@ -93,6 +112,7 @@ async function acao(env, request, ped, qual, quem) {
     if (!r.meta.changes) return json({erro: 'A NF só pode ser registrada em pedido pago e sem NF.'}, 409);
     await evento(env, ped.id, quem, 'NF registrada', numero); await avisar(env, ped.id, 'nf'); return json({ok: true});
   }
+  if (qual === 'nfe_emitir') return emitirNfe(env, ped, quem);
   if (qual === 'etiqueta') return gerarEtiqueta(env, request, ped, quem);
   if (qual === 'etiqueta_manual') {                                // etiqueta comprada fora (Frenet): só registra o rastreio
     if (!ehFrenet(ped)) return json({erro: 'Este pedido usa a SuperFrete: use o botão Gerar etiqueta.'}, 409);
@@ -139,7 +159,14 @@ export async function tratar(request, env, rota) {
   }
   const ped = rota[1] && await env.DB.prepare('SELECT * FROM pedidos WHERE codigo=?').bind(rota[1]).first();
   if (!ped) return json({erro: 'Pedido não encontrado.'}, 404);
+  if (rota.length === 3 && request.method === 'GET' && (rota[2] === 'nfe.pdf' || rota[2] === 'nfe.xml')) {   // DANFE e XML da nota autorizada
+    const dado = rota[2] === 'nfe.pdf' ? ped.nfe_pdf : ped.nfe_xml;
+    if (!dado) return json({erro: 'Sem arquivo da NF-e.'}, 404);
+    const bin = rota[2] === 'nfe.pdf' ? Uint8Array.from(atob(dado), (c) => c.charCodeAt(0)) : dado;
+    return new Response(bin, {headers: {'content-type': rota[2] === 'nfe.pdf' ? 'application/pdf' : 'application/xml; charset=utf-8', 'content-disposition': `inline; filename="nfe-${ped.codigo}.${rota[2].slice(4)}"`, 'cache-control': 'no-store'}});
+  }
   if (rota.length === 2 && request.method === 'GET') {
+    ped.nfe_arquivo = !!ped.nfe_pdf; delete ped.nfe_pdf; delete ped.nfe_xml;                 // não manda os arquivos pesados para a tela
     const itens = (await env.DB.prepare('SELECT produto_id,nome,qtd,unit_c FROM itens WHERE pedido_id=?').bind(ped.id).all()).results;
     const eventos = (await env.DB.prepare('SELECT quando,quem,acao,detalhe FROM eventos WHERE pedido_id=? ORDER BY id').bind(ped.id).all()).results;
     return json({pedido: ped, itens, eventos});
