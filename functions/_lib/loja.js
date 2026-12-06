@@ -4,7 +4,7 @@ export const json = (o, status = 200) => new Response(JSON.stringify(o), {
   status, headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'},
 });
 export const centavos = (v) => Math.round(Number(v) * 100);
-export const SERVICOS = '1,2,17,3,31';           // PAC, SEDEX, Mini Envios, Jadlog, Loggi
+export const SERVICOS = '3,31';                  // só Jadlog e Loggi (decidido em 06/12: agência dos Correios é longe do operacional). Para voltar os Correios: '1,2,17,3,31'
 export const CORREIOS = [1, 2, 17];
 export const SEGURO_MINIMO = 25.63;
 export const FRETE_GRATIS_ACIMA = 100;
@@ -86,11 +86,11 @@ export function unir(listas) {
   return [...melhor.values()].sort((a, b) => a.preco - b.preco).slice(0, MAX_OPCOES);
 }
 
-// Cota nas duas APIs ao mesmo tempo. Se uma falhar, usa a outra; só dá erro se as duas falharem.
+// Cota nas duas APIs ao mesmo tempo (a Frenet só entra se FRENET_ATIVO=sim no Cloudflare: desligada em 06/12, etiqueta dela não é automática). Se uma falhar, usa a outra; só dá erro se as duas falharem.
 export async function cotar(env, cep, produtos, subtotal) {
   const tarefas = [];
   if (env.SUPERFRETE_TOKEN) tarefas.push(cotarSuperFrete(env, cep, produtos, subtotal));
-  if (env.FRENET_TOKEN) tarefas.push(cotarFrenet(env, cep, produtos, subtotal));
+  if (env.FRENET_TOKEN && env.FRENET_ATIVO === 'sim') tarefas.push(cotarFrenet(env, cep, produtos, subtotal));
   const res = await Promise.allSettled(tarefas);
   const ok = res.filter((x) => x.status === 'fulfilled');
   if (!ok.length) throw new Error('cotacao');
