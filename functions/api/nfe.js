@@ -16,6 +16,9 @@ const evento = (env, id, acao, detalhe = null) =>
 const cnfRuim = (c, numero) => { const t = String(c); return c === numero || /^(\d)\1+$/.test(t) || '0123456789012345678901234567890'.includes(t) || '9876543210987654321098765432109'.includes(t); };
 function sortearCnf(numero) { let c; do { c = 10000000 + Math.floor(Math.random() * 89999999); } while (cnfRuim(c, numero)); return c; }
 
+// Série própria da loja online (a série 1 é do emissor do Mercado Livre): evita colidir numeração
+const SERIE = 2;
+
 export const ambiente = (env) => (env.NFE_AMBIENTE === 'prod' ? 'prod' : 'hom');
 
 async function reservar(env, ped) {
@@ -33,7 +36,7 @@ async function reservar(env, ped) {
   await env.DB.prepare("UPDATE pedidos SET nfe_status='emitindo', nfe_erro=NULL WHERE id=?").bind(ped.id).run();
   const itens = (await env.DB.prepare('SELECT produto_id,nome,qtd,unit_c FROM itens WHERE pedido_id=?').bind(ped.id).all()).results;
   const {codigo, nome, documento, rua, numero: nro, compl, bairro, cidade, uf, cep, email, subtotal_c, frete_c, total_c} = ped;
-  return json({ambiente: amb, numero, cnf, serie: 1, pedido: {codigo, nome, documento, rua, numero: nro, compl, bairro, cidade, uf, cep, email, subtotal_c, frete_c, total_c}, itens});
+  return json({ambiente: amb, numero, cnf, serie: SERIE, pedido: {codigo, nome, documento, rua, numero: nro, compl, bairro, cidade, uf, cep, email, subtotal_c, frete_c, total_c}, itens});
 }
 
 async function resultado(env, ped, c) {
