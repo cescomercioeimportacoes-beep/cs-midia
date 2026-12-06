@@ -216,3 +216,17 @@ svg.ic{width:22px;height:22px;flex:0 0 auto}
 .item .pu s{color:#aaa}
 .tag-at{background:var(--verde);color:#fff;border-radius:6px;padding:1px 6px;font-size:.72rem;font-weight:700;margin-left:4px}
 .dica-at{color:#7a5a00;font-weight:600;font-size:.8rem;margin-top:3px}
+
+/* celular estreito (ex.: navegador interno do Instagram): nada pode sair da caixa */
+.cats a{min-width:0;overflow-wrap:anywhere}
+.faixa-insta{grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.faixa-insta{grid-template-columns:minmax(0,1fr) auto}}
+.faixa-insta>*{min-width:0}
+.faixa-insta .btn{white-space:normal;overflow-wrap:anywhere;text-align:center;box-sizing:border-box;max-width:100%}
+.faixa-insta h2{overflow-wrap:anywhere}
+@media(max-width:560px){
+  .cats a{flex-direction:column;text-align:center;gap:6px;padding:12px 8px;font-size:.95rem}
+  .cats img{width:64px;height:64px}
+  .faixa-insta{padding:20px}
+  .faixa-insta h2.tit{font-size:1.2rem}
+}
