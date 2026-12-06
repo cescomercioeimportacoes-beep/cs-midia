@@ -1,6 +1,6 @@
 // POST /api/pedido: cria o pedido (preço e frete calculados no servidor) e pede o link de pagamento ao gateway.
 // Copiado para cs-midia/functions/api/pedido.js por scripts/site_gerar.py --loja.
-import {json, centavos, montarItens, cotar, soDigitos, limpa, documentoValido, FRETE_GRATIS_ACIMA} from '../_lib/loja.js';
+import {json, centavos, montarItens, cotar, soDigitos, limpa, documentoValido, limitePedidos, FRETE_GRATIS_ACIMA} from '../_lib/loja.js';
 import {criarCobranca} from '../_lib/pagamento.js';
 
 const codigo = () => {
@@ -12,6 +12,7 @@ const codigo = () => {
 export async function onRequestPost({request, env}) {
   if (env.LOJA_ABERTA !== 'sim') return json({erro: 'A compra pelo site abre em breve. Por enquanto, chame a gente no WhatsApp.'}, 503);   // trava de abertura: só liga no Cloudflare quando tudo estiver testado
   if (!env.DB || !env.SUPERFRETE_TOKEN || !env.CEP_ORIGEM) return json({erro: 'Loja em manutenção. Chame a gente no WhatsApp.'}, 503);
+  if (!(request.headers.get('content-type') || '').includes('application/json')) return json({erro: 'Pedido inválido.'}, 400);
   let c;
   try { c = await request.json(); } catch { return json({erro: 'Pedido inválido.'}, 400); }
   const cl = c.cliente || {}, en = c.entrega || {};
@@ -31,6 +32,7 @@ export async function onRequestPost({request, env}) {
 
   const {itens, produtos, atacado, subtotal} = await montarItens(env, request, c.itens);
   if (!itens.length) return json({erro: 'Escolha pelo menos um produto.'}, 400);
+  if (!(await limitePedidos(env, request.headers.get('cf-connecting-ip') || 'desconhecido'))) return json({erro: 'Muitos pedidos em pouco tempo. Tente de novo mais tarde ou chame a gente no WhatsApp.'}, 429);
 
   let frete = 0, servico = null;
   if (subtotal > FRETE_GRATIS_ACIMA && !atacado) {

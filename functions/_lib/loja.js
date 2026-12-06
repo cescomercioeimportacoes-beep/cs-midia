@@ -51,6 +51,16 @@ export async function cotar(env, cep, produtos, subtotal) {
   }));
 }
 
+// Limite contra pedidos falsos: no máximo 6 pedidos por IP e 80 no total por hora.
+export async function limitePedidos(env, ip) {
+  const agora = Math.floor(Date.now() / 1000), desde = agora - 3600;
+  const a = await env.DB.prepare('SELECT count(*) n FROM limite_pedidos WHERE ip=? AND quando>?').bind(ip, desde).first();
+  const g = await env.DB.prepare('SELECT count(*) n FROM limite_pedidos WHERE quando>?').bind(desde).first();
+  if (a.n >= 6 || g.n >= 80) return false;
+  await env.DB.prepare('INSERT INTO limite_pedidos (ip,quando) VALUES (?,?)').bind(ip, agora).run();
+  await env.DB.prepare('DELETE FROM limite_pedidos WHERE quando<?').bind(agora - 86400).run();
+  return true;
+}
 export const soDigitos = (t) => String(t || '').replace(/\D/g, '');
 export const limpa = (t, max) => String(t || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, max);
 
