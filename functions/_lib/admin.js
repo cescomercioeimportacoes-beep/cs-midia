@@ -1,7 +1,7 @@
 // Ações da área restrita do operacional. Chamado só pelo middleware (functions/_middleware.js), DEPOIS do login.
 // Copiado para cs-midia/functions/_lib/admin.js por scripts/site_gerar.py --loja.
 // Variáveis no Cloudflare: REMETENTE (JSON com o endereço de saída), SUPERFRETE_TOKEN (segredo), CEP_ORIGEM. Binding D1: DB.
-import {json, montarItens, cotarSuperFrete, soDigitos, limpa, CORREIOS, SEGURO_MINIMO, apiSF, cabSF} from './loja.js';
+import {json, montarItens, cotarSuperFrete, soDigitos, limpa, CORREIOS, TODOS_SERVICOS, SEGURO_MINIMO, apiSF, cabSF} from './loja.js';
 
 // Frete escolhido pela Frenet: não há token de parceiro, então a etiqueta é comprada à mão no painel da Frenet.
 const ehFrenet = (ped) => String(ped.opcao_frete || '').startsWith('fr:');
@@ -44,7 +44,7 @@ async function gerarEtiqueta(env, request, ped, quem) {
     if (!id) {
       const its = (await env.DB.prepare('SELECT produto_id,nome,qtd,unit_c FROM itens WHERE pedido_id=?').bind(ped.id).all()).results;
       const {produtos, subtotal} = await montarItens(env, request, its.map((i) => ({id: i.produto_id, qtd: i.qtd})));
-      const opcoes = await cotarSuperFrete(env, ped.cep, produtos, subtotal);
+      const opcoes = await cotarSuperFrete(env, ped.cep, produtos, subtotal, TODOS_SERVICOS);
       const op = ped.servico_id ? opcoes.find((o) => o.id === ped.servico_id) : opcoes.sort((a, b) => a.preco - b.preco)[0];
       if (!op || !op.caixa) return json({erro: 'O serviço de frete escolhido não está disponível agora. Veja no painel do SuperFrete.'}, 409);
       const correios = CORREIOS.includes(op.id);
@@ -132,8 +132,8 @@ export async function tratar(request, env, rota) {
   if (rota[0] !== 'pedidos') return json({erro: 'Não encontrado.'}, 404);
   if (rota.length === 1 && request.method === 'GET') {
     const st = new URL(request.url).searchParams.get('status');
-    const q = st ? env.DB.prepare('SELECT codigo,criado_em,status,nome,total_c,servico_nome FROM pedidos WHERE status=? ORDER BY id DESC LIMIT 200').bind(st)
-      : env.DB.prepare('SELECT codigo,criado_em,status,nome,total_c,servico_nome FROM pedidos ORDER BY id DESC LIMIT 200');
+    const q = st ? env.DB.prepare('SELECT codigo,criado_em,status,nome,total_c,servico_nome,servico_id,opcao_frete FROM pedidos WHERE status=? ORDER BY id DESC LIMIT 200').bind(st)
+      : env.DB.prepare('SELECT codigo,criado_em,status,nome,total_c,servico_nome,servico_id,opcao_frete FROM pedidos ORDER BY id DESC LIMIT 200');
     return json({pedidos: (await q.all()).results});
   }
   const ped = rota[1] && await env.DB.prepare('SELECT * FROM pedidos WHERE codigo=?').bind(rota[1]).first();

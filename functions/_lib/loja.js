@@ -6,6 +6,7 @@ export const json = (o, status = 200) => new Response(JSON.stringify(o), {
 export const centavos = (v) => Math.round(Number(v) * 100);
 export const SERVICOS = '3,31';                  // só Jadlog e Loggi (decidido em 06/12: agência dos Correios é longe do operacional). Para voltar os Correios: '1,2,17,3,31'
 export const CORREIOS = [1, 2, 17];
+export const TODOS_SERVICOS = '1,2,17,3,31';       // usado ao refazer a cotação de um pedido já feito (qualquer serviço escolhido)
 export const SEGURO_MINIMO = 25.63;
 export const FRETE_GRATIS_ACIMA = 100;
 const DIAS_POSTAGEM = 1;
@@ -38,12 +39,12 @@ export const MAX_OPCOES = 5;
 export const apiFR = (env) => env.FRENET_API || 'https://api.frenet.com.br';
 
 // Cota no SuperFrete. Devolve a lista de serviços (com id, a chave "opcao" e as caixas sugeridas).
-export async function cotarSuperFrete(env, cep, produtos, subtotal) {
+export async function cotarSuperFrete(env, cep, produtos, subtotal, servicos = SERVICOS) {
   const seguro = subtotal >= SEGURO_MINIMO ? subtotal : 0;
   const r = await fetch(`${apiSF(env)}/api/v0/calculator`, {
     method: 'POST', headers: cabSF(env),
     body: JSON.stringify({
-      from: {postal_code: String(env.CEP_ORIGEM).replace(/\D/g, '')}, to: {postal_code: cep}, services: SERVICOS,
+      from: {postal_code: String(env.CEP_ORIGEM).replace(/\D/g, '')}, to: {postal_code: cep}, services: servicos,
       options: {insurance_value: seguro, use_insurance_value: seguro > 0, own_hand: false, receipt: false}, products: produtos,
     }),
   });
@@ -94,7 +95,10 @@ export async function cotar(env, cep, produtos, subtotal) {
   const res = await Promise.allSettled(tarefas);
   const ok = res.filter((x) => x.status === 'fulfilled');
   if (!ok.length) throw new Error('cotacao');
-  return unir(ok.map((x) => x.value));
+  const opcoes = unir(ok.map((x) => x.value));
+  if (opcoes.length || !env.SUPERFRETE_TOKEN) return opcoes;
+  // Jadlog e Loggi não atendem esse CEP: oferece os Correios só nesse caso
+  try { return unir([await cotarSuperFrete(env, cep, produtos, subtotal, CORREIOS.join(','))]); } catch { return []; }
 }
 
 // Limite contra pedidos falsos: no máximo 6 pedidos por IP e 80 no total por hora.
