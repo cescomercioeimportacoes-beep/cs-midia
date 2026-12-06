@@ -81,7 +81,7 @@ async function gerarEtiqueta(env, request, ped, quem) {
 async function emitirNfe(env, ped, quem) {
   if (!env.GITHUB_TOKEN || !env.GITHUB_REPO || !env.NFE_SEGREDO) return json({erro: 'Emissão automática não configurada. Registre a NF à mão.'}, 503);
   if (ped.status !== 'pago') return json({erro: 'A NF só pode ser emitida em pedido pago e sem NF.'}, 409);
-  const r = await env.DB.prepare("UPDATE pedidos SET nfe_status='solicitada', nfe_erro=NULL WHERE id=? AND status='pago' AND (nfe_status IS NULL OR nfe_status IN ('erro','hom_ok','solicitada'))").bind(ped.id).run();
+  const r = await env.DB.prepare("UPDATE pedidos SET nfe_status='solicitada', nfe_erro=NULL WHERE id=? AND status='pago' AND (nfe_status IS NULL OR nfe_status IN ('erro','hom_ok','solicitada','cancelada','hom_cancelada'))").bind(ped.id).run();
   if (!r.meta.changes) return json({erro: 'A emissão já está em andamento.'}, 409);
   try {
     const resp = await fetch(`https://api.github.com/repos/${env.GITHUB_REPO}/actions/workflows/nfe.yml/dispatches`, {
@@ -94,6 +94,51 @@ async function emitirNfe(env, ped, quem) {
     return json({erro: 'Não consegui acionar a emissão. Tente de novo ou registre a NF à mão.'}, 502);
   }
   await evento(env, ped.id, quem, 'emissão da NF-e solicitada'); return json({ok: true});
+}
+
+// Cancela a NF-e autorizada (evento 110111, só nas primeiras 24 h na SEFAZ-SP). Mesmo caminho da emissão: GitHub Actions.
+async function cancelarNfe(env, ped, quem, justificativa) {
+  if (!env.GITHUB_TOKEN || !env.GITHUB_REPO || !env.NFE_SEGREDO) return json({erro: 'Cancelamento automático não configurado.'}, 503);
+  const just = limpa(justificativa, 255);
+  if (just.length < 15) return json({erro: 'Escreva o motivo do cancelamento da NF-e (mínimo 15 letras).'}, 400);
+  if (ped.status === 'etiqueta_gerada' || ped.status === 'enviado') return json({erro: 'Cancele a etiqueta antes de cancelar a NF-e (pedido já com etiqueta ou enviado).'}, 409);
+  if (ped.nfe_status === 'autorizada' && ped.nf_em && Date.now() - Date.parse(ped.nf_em.replace(' ', 'T') + 'Z') > 24 * 3600e3)
+    return json({erro: 'Passaram mais de 24 h da emissão: a SEFAZ não aceita mais o cancelamento. Use "Devolução" (até 7 dias).'}, 409);
+  const r = await env.DB.prepare("UPDATE pedidos SET nfe_status='cancelando', nfe_erro=NULL WHERE id=? AND nfe_status IN ('autorizada','hom_ok')").bind(ped.id).run();
+  if (!r.meta.changes) return json({erro: 'Não há NF-e autorizada para cancelar (ou o cancelamento já está em andamento).'}, 409);
+  try {
+    const resp = await fetch(`https://api.github.com/repos/${env.GITHUB_REPO}/actions/workflows/nfe.yml/dispatches`, {
+      method: 'POST', headers: {authorization: `Bearer ${env.GITHUB_TOKEN}`, accept: 'application/vnd.github+json', 'user-agent': 'cs-loja', 'x-github-api-version': '2022-11-28', 'content-type': 'application/json'},
+      body: JSON.stringify({ref: 'main', inputs: {pedido: ped.codigo, acao: 'cancelar', justificativa: just}})});
+    if (!resp.ok) throw new Error(`GitHub ${resp.status}`);
+  } catch (e) {
+    await env.DB.prepare("UPDATE pedidos SET nfe_status=?, nfe_erro=? WHERE id=?").bind(ped.nfe_status, `Não consegui acionar o cancelamento (${e.message}).`, ped.id).run();
+    return json({erro: 'Não consegui acionar o cancelamento. Tente de novo.'}, 502);
+  }
+  await evento(env, ped.id, quem, 'cancelamento da NF-e solicitado', just); return json({ok: true});
+}
+
+// Devolução (até 7 dias): emite a NF-e de entrada que referencia a nota de venda. O reembolso ao cliente é feito à mão.
+async function devolverNfe(env, ped, quem, motivo) {
+  if (!env.GITHUB_TOKEN || !env.GITHUB_REPO || !env.NFE_SEGREDO) return json({erro: 'Devolução automática não configurada.'}, 503);
+  const mot = limpa(motivo, 200);
+  if (mot.length < 5) return json({erro: 'Escreva o motivo da devolução.'}, 400);
+  if (!['autorizada', 'hom_ok'].includes(ped.nfe_status || '')) return json({erro: 'Só dá para devolver pedido com NF-e de venda autorizada pelo sistema.'}, 409);
+  const base = ped.enviado_em || ped.nf_em;
+  if (ped.nfe_status === 'autorizada' && base && Date.now() - Date.parse(base.replace(' ', 'T') + 'Z') > 7 * 24 * 3600e3)
+    return json({erro: 'Passaram mais de 7 dias: fora do prazo de devolução por arrependimento. Fale com o David.'}, 409);
+  const r = await env.DB.prepare("UPDATE pedidos SET dev_status='solicitada', dev_erro=NULL, dev_motivo=? WHERE id=? AND (dev_status IS NULL OR dev_status IN ('erro','hom_ok','solicitada')) AND nfe_status IN ('autorizada','hom_ok')").bind(mot, ped.id).run();
+  if (!r.meta.changes) return json({erro: 'A devolução já foi feita ou está em andamento.'}, 409);
+  try {
+    const resp = await fetch(`https://api.github.com/repos/${env.GITHUB_REPO}/actions/workflows/nfe.yml/dispatches`, {
+      method: 'POST', headers: {authorization: `Bearer ${env.GITHUB_TOKEN}`, accept: 'application/vnd.github+json', 'user-agent': 'cs-loja', 'x-github-api-version': '2022-11-28', 'content-type': 'application/json'},
+      body: JSON.stringify({ref: 'main', inputs: {pedido: ped.codigo, acao: 'devolver'}})});
+    if (!resp.ok) throw new Error(`GitHub ${resp.status}`);
+  } catch (e) {
+    await env.DB.prepare("UPDATE pedidos SET dev_status='erro', dev_erro=? WHERE id=?").bind(`Não consegui acionar a devolução (${e.message}).`, ped.id).run();
+    return json({erro: 'Não consegui acionar a devolução. Tente de novo.'}, 502);
+  }
+  await evento(env, ped.id, quem, 'devolução solicitada', mot); return json({ok: true});
 }
 
 async function acao(env, request, ped, qual, quem) {
@@ -113,6 +158,8 @@ async function acao(env, request, ped, qual, quem) {
     await evento(env, ped.id, quem, 'NF registrada', numero); await avisar(env, ped.id, 'nf'); return json({ok: true});
   }
   if (qual === 'nfe_emitir') return emitirNfe(env, ped, quem);
+  if (qual === 'nfe_devolver') return devolverNfe(env, ped, quem, corpo.motivo);
+  if (qual === 'nfe_cancelar') return cancelarNfe(env, ped, quem, corpo.motivo);
   if (qual === 'etiqueta') return gerarEtiqueta(env, request, ped, quem);
   if (qual === 'etiqueta_manual') {                                // etiqueta comprada fora (Frenet): só registra o rastreio
     if (!ehFrenet(ped)) return json({erro: 'Este pedido usa a SuperFrete: use o botão Gerar etiqueta.'}, 409);
@@ -133,6 +180,7 @@ async function acao(env, request, ped, qual, quem) {
     if (motivo.length < 3) return json({erro: 'Escreva o motivo do cancelamento.'}, 400);
     if (ped.status === 'enviado') return json({erro: 'Pedido já enviado não pode ser cancelado aqui.'}, 409);
     if (ped.status === 'cancelado') return json({erro: 'Pedido já cancelado.'}, 409);
+    if (ped.nfe_status === 'autorizada' || ped.nfe_status === 'cancelando') return json({erro: 'Antes de cancelar o pedido, cancele a NF-e (até 24 h) ou faça a devolução (até 7 dias).'}, 409);
     if (ped.etiqueta_id) {
       try { await sf(env, '/api/v0/order/cancel', {order: {id: ped.etiqueta_id, description: motivo}}); }
       catch (e) { return json({erro: `Não consegui cancelar a etiqueta no SuperFrete: ${e.message}`}, 502); }
@@ -159,14 +207,14 @@ export async function tratar(request, env, rota) {
   }
   const ped = rota[1] && await env.DB.prepare('SELECT * FROM pedidos WHERE codigo=?').bind(rota[1]).first();
   if (!ped) return json({erro: 'Pedido não encontrado.'}, 404);
-  if (rota.length === 3 && request.method === 'GET' && (rota[2] === 'nfe.pdf' || rota[2] === 'nfe.xml')) {   // DANFE e XML da nota autorizada
-    const dado = rota[2] === 'nfe.pdf' ? ped.nfe_pdf : ped.nfe_xml;
+  if (rota.length === 3 && request.method === 'GET' && (rota[2] === 'nfe.pdf' || rota[2] === 'nfe.xml' || rota[2] === 'devolucao.pdf')) {   // DANFE e XML da nota autorizada (e DANFE da devolução)
+    const dado = rota[2] === 'devolucao.pdf' ? ped.dev_pdf : rota[2] === 'nfe.pdf' ? ped.nfe_pdf : ped.nfe_xml;
     if (!dado) return json({erro: 'Sem arquivo da NF-e.'}, 404);
-    const bin = rota[2] === 'nfe.pdf' ? Uint8Array.from(atob(dado), (c) => c.charCodeAt(0)) : dado;
-    return new Response(bin, {headers: {'content-type': rota[2] === 'nfe.pdf' ? 'application/pdf' : 'application/xml; charset=utf-8', 'content-disposition': `inline; filename="nfe-${ped.codigo}.${rota[2].slice(4)}"`, 'cache-control': 'no-store'}});
+    const bin = rota[2].endsWith('.pdf') ? Uint8Array.from(atob(dado), (c) => c.charCodeAt(0)) : dado;
+    return new Response(bin, {headers: {'content-type': rota[2].endsWith('.pdf') ? 'application/pdf' : 'application/xml; charset=utf-8', 'content-disposition': `inline; filename="${rota[2].startsWith('dev') ? 'devolucao' : 'nfe'}-${ped.codigo}.${rota[2].split('.')[1]}"`, 'cache-control': 'no-store'}});
   }
   if (rota.length === 2 && request.method === 'GET') {
-    ped.nfe_arquivo = !!ped.nfe_pdf; delete ped.nfe_pdf; delete ped.nfe_xml;                 // não manda os arquivos pesados para a tela
+    ped.nfe_arquivo = !!ped.nfe_pdf; ped.dev_arquivo = !!ped.dev_pdf; delete ped.nfe_pdf; delete ped.nfe_xml; delete ped.dev_pdf; delete ped.dev_xml;                 // não manda os arquivos pesados para a tela
     const itens = (await env.DB.prepare('SELECT produto_id,nome,qtd,unit_c FROM itens WHERE pedido_id=?').bind(ped.id).all()).results;
     const eventos = (await env.DB.prepare('SELECT quando,quem,acao,detalhe FROM eventos WHERE pedido_id=? ORDER BY id').bind(ped.id).all()).results;
     return json({pedido: ped, itens, eventos});

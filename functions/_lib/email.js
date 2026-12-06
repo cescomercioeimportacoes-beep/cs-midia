@@ -18,7 +18,7 @@ export function montar(tipo, p, itens) {
     miolo = `Recebemos o pagamento do seu pedido ${p.codigo}. Já vamos preparar tudo: emitimos a nota fiscal e postamos em até 1 dia útil. Quando sair, avisamos com o código de rastreio.\n\n${resumo}`;
   } else if (tipo === 'nf') {
     assunto = `Nota fiscal emitida – pedido ${p.codigo}`;
-    miolo = `A nota fiscal do seu pedido ${p.codigo} foi emitida.\n\nNúmero: ${p.nf_numero}\nChave de acesso: ${p.nf_chave}\n\nA nota impressa vai dentro do pacote. Para consultar no site da Receita (nfe.fazenda.gov.br), use a chave de acesso acima.`;
+    miolo = `A nota fiscal do seu pedido ${p.codigo} foi emitida.\n\nNúmero: ${p.nf_numero}\nChave de acesso: ${p.nf_chave}\n\nO DANFE (PDF) e o XML da nota seguem em anexo neste e-mail, e a nota impressa vai dentro do pacote. Para consultar no site da Receita (nfe.fazenda.gov.br), use a chave de acesso acima.`;
   } else {
     assunto = `Seu pedido foi enviado – ${p.codigo}`;
     miolo = `O pedido ${p.codigo} foi postado${p.servico_nome ? ` (${p.servico_nome})` : ''}${p.prazo ? `, com prazo de até ${p.prazo} dias úteis` : ''}.\n\n${p.rastreio ? `Código de rastreio: ${p.rastreio}\nAcompanhe no site da transportadora.` : 'O código de rastreio vai por aqui assim que estiver disponível.'}`;
@@ -38,6 +38,10 @@ export async function avisar(env, pedidoId, tipo) {
     const itens = (await env.DB.prepare('SELECT nome,qtd,unit_c FROM itens WHERE pedido_id=?').bind(pedidoId).all()).results;
     const {assunto, texto, html} = montar(tipo, p, itens);
     const corpo = {from: env.EMAIL_DE || DE_PADRAO, to: [p.email], subject: assunto, text: texto, html};
+    if (tipo === 'nf' && p.nfe_pdf && p.nfe_status === 'autorizada') {          // nota emitida pelo sistema: manda DANFE e XML
+      corpo.attachments = [{filename: `DANFE-${p.nf_numero}.pdf`, content: p.nfe_pdf}];
+      if (p.nfe_xml) corpo.attachments.push({filename: `NFe-${p.nf_chave}.xml`, content: btoa(String.fromCharCode(...new TextEncoder().encode(p.nfe_xml)))});
+    }
     if (env.EMAIL_RESPOSTA) corpo.reply_to = env.EMAIL_RESPOSTA;
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST', headers: {'Authorization': `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json', 'Idempotency-Key': `${p.codigo}-${tipo}`},
