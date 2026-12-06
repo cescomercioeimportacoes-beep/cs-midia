@@ -81,7 +81,7 @@ async function cancelarResultado(env, ped, c) {
   // Em produção o pedido volta para "pago" (sem NF) e libera um novo número: dá para emitir outra nota corrigida
   await env.DB.prepare(prod
     ? "UPDATE pedidos SET nfe_status='cancelada', nfe_erro=NULL, nfe_cancel_prot=?, nfe_cancel_just=?, status=CASE WHEN status='nf_emitida' THEN 'pago' ELSE status END, nf_numero=NULL, nf_chave=NULL, nf_em=NULL, nfe_numero_res=NULL, nfe_cnf=NULL WHERE id=?"
-    : "UPDATE pedidos SET nfe_status='hom_cancelada', nfe_erro=NULL, nfe_cancel_prot=?, nfe_cancel_just=? WHERE id=?")
+    : "UPDATE pedidos SET nfe_status='hom_cancelada', nfe_erro=NULL, nfe_cancel_prot=?, nfe_cancel_just=?, nfe_numero_res=NULL, nfe_cnf=NULL WHERE id=?")
     .bind(String(c.protocolo || ''), String(c.justificativa || '').slice(0, 255), ped.id).run();
   await evento(env, ped.id, prod ? 'NF-e cancelada' : 'NF-e de teste cancelada (homologação)', String(c.protocolo || ''));
   return json({ok: true, ambiente: prod ? 'prod' : 'hom'});
