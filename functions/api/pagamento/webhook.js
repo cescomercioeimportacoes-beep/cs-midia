@@ -3,6 +3,7 @@
 // perguntamos à InfinitePay (payment_check) se foi pago e quanto. Só marca "pago" se o valor bater com o do pedido.
 import {json} from '../../_lib/loja.js';
 import {conferirPagamento} from '../../_lib/pagamento.js';
+import {avisar} from '../../_lib/email.js';
 
 export async function onRequestPost({request, env}) {
   if (!env.DB || !env.INFINITEPAY_HANDLE) return json({erro: 'não configurado'}, 503);
@@ -22,7 +23,10 @@ export async function onRequestPost({request, env}) {
   }
   const r = await env.DB.prepare("UPDATE pedidos SET status='pago', pago_em=datetime('now'), pagamento=?, pagamento_ref=? WHERE id=? AND status='aguardando_pagamento'")
     .bind(c.forma === 'pix' ? 'pix' : 'cartao', String(w.transaction_nsu || '').slice(0, 60), ped.id).run();
-  if (r.meta.changes) await env.DB.prepare("INSERT INTO eventos (pedido_id,quem,acao,detalhe) VALUES (?,?,?,?)").bind(ped.id, 'InfinitePay', 'pagamento confirmado', c.forma).run();
+  if (r.meta.changes) {
+    await env.DB.prepare("INSERT INTO eventos (pedido_id,quem,acao,detalhe) VALUES (?,?,?,?)").bind(ped.id, 'InfinitePay', 'pagamento confirmado', c.forma).run();
+    await avisar(env, ped.id, 'pago');                       // e-mail ao cliente (não derruba o fluxo se falhar)
+  }
   return json({ok: true});
 }
 export function onRequest() { return json({erro: 'Método não permitido.'}, 405); }

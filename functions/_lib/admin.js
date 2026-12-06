@@ -1,6 +1,7 @@
 // Ações da área restrita do operacional. Chamado só pelo middleware (functions/_middleware.js), DEPOIS do login.
 // Copiado para cs-midia/functions/_lib/admin.js por scripts/site_gerar.py --loja.
 // Variáveis no Cloudflare: REMETENTE (JSON com o endereço de saída), SUPERFRETE_TOKEN (segredo), CEP_ORIGEM. Binding D1: DB.
+import {avisar} from './email.js';
 import {json, montarItens, cotarSuperFrete, soDigitos, limpa, CORREIOS, TODOS_SERVICOS, SEGURO_MINIMO, apiSF, cabSF} from './loja.js';
 
 // Frete escolhido pela Frenet: não há token de parceiro, então a etiqueta é comprada à mão no painel da Frenet.
@@ -90,7 +91,7 @@ async function acao(env, request, ped, qual, quem) {
     if (!chaveNfValida(chave)) return json({erro: 'A chave da NF precisa ter 44 números e ser válida. Confira e cole de novo.'}, 400);
     const r = await mudar(env, ped.id, ['pago'], "status='nf_emitida', nf_numero=?, nf_chave=?, nf_em=datetime('now')", numero, chave);
     if (!r.meta.changes) return json({erro: 'A NF só pode ser registrada em pedido pago e sem NF.'}, 409);
-    await evento(env, ped.id, quem, 'NF registrada', numero); return json({ok: true});
+    await evento(env, ped.id, quem, 'NF registrada', numero); await avisar(env, ped.id, 'nf'); return json({ok: true});
   }
   if (qual === 'etiqueta') return gerarEtiqueta(env, request, ped, quem);
   if (qual === 'etiqueta_manual') {                                // etiqueta comprada fora (Frenet): só registra o rastreio
@@ -105,7 +106,7 @@ async function acao(env, request, ped, qual, quem) {
     const rastreio = limpa(corpo.rastreio, 40) || null;
     const r = await mudar(env, ped.id, ['etiqueta_gerada'], "status='enviado', enviado_em=datetime('now'), rastreio=COALESCE(?,rastreio)", rastreio);
     if (!r.meta.changes) return json({erro: 'Gere a etiqueta antes de marcar como enviado.'}, 409);
-    await evento(env, ped.id, quem, 'marcado como enviado', rastreio); return json({ok: true});
+    await evento(env, ped.id, quem, 'marcado como enviado', rastreio); await avisar(env, ped.id, 'enviado'); return json({ok: true});
   }
   if (qual === 'cancelar') {
     const motivo = limpa(corpo.motivo, 100);
