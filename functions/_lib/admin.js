@@ -119,15 +119,19 @@ async function cancelarNfe(env, ped, quem, justificativa) {
 }
 
 // Devolução (até 7 dias): emite a NF-e de entrada que referencia a nota de venda. O reembolso ao cliente é feito à mão.
-async function devolverNfe(env, ped, quem, motivo) {
+async function devolverNfe(env, ped, quem, motivo, recebido) {
   if (!env.GITHUB_TOKEN || !env.GITHUB_REPO || !env.NFE_SEGREDO) return json({erro: 'Devolução automática não configurada.'}, 503);
   const mot = limpa(motivo, 200);
   if (mot.length < 5) return json({erro: 'Escreva o motivo da devolução.'}, 400);
   if (!['autorizada', 'hom_ok'].includes(ped.nfe_status || '')) return json({erro: 'Só dá para devolver pedido com NF-e de venda autorizada pelo sistema.'}, 409);
-  const base = ped.enviado_em || ped.nf_em;
-  if (ped.nfe_status === 'autorizada' && base && Date.now() - Date.parse(base.replace(' ', 'T') + 'Z') > 7 * 24 * 3600e3)
-    return json({erro: 'Passaram mais de 7 dias: fora do prazo de devolução por arrependimento. Fale com o David.'}, 409);
-  const r = await env.DB.prepare("UPDATE pedidos SET dev_status='solicitada', dev_erro=NULL, dev_motivo=? WHERE id=? AND (dev_status IS NULL OR dev_status IN ('erro','hom_ok','solicitada')) AND nfe_status IN ('autorizada','hom_ok')").bind(mot, ped.id).run();
+  // O prazo de 7 dias conta da data em que o CLIENTE RECEBEU (informada pelo operacional)
+  const rec = String(recebido || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(rec)) return json({erro: 'Informe a data em que o cliente recebeu o produto.'}, 400);
+  const dias = (Date.now() - Date.parse(rec + 'T23:59:59-03:00')) / 86400e3;
+  if (dias < -1) return json({erro: 'A data de recebimento não pode ser no futuro.'}, 400);
+  if (ped.nfe_status === 'autorizada' && dias > 7)
+    return json({erro: 'Passaram mais de 7 dias do recebimento: fora do prazo de devolução por arrependimento. Fale com o David.'}, 409);
+  const r = await env.DB.prepare("UPDATE pedidos SET dev_status='solicitada', dev_erro=NULL, dev_motivo=? WHERE id=? AND (dev_status IS NULL OR dev_status IN ('erro','hom_ok','solicitada')) AND nfe_status IN ('autorizada','hom_ok')").bind(`${mot} (recebido em ${rec})`, ped.id).run();
   if (!r.meta.changes) return json({erro: 'A devolução já foi feita ou está em andamento.'}, 409);
   try {
     const resp = await fetch(`https://api.github.com/repos/${env.GITHUB_REPO}/actions/workflows/nfe.yml/dispatches`, {
@@ -158,7 +162,7 @@ async function acao(env, request, ped, qual, quem) {
     await evento(env, ped.id, quem, 'NF registrada', numero); await avisar(env, ped.id, 'nf'); return json({ok: true});
   }
   if (qual === 'nfe_emitir') return emitirNfe(env, ped, quem);
-  if (qual === 'nfe_devolver') return devolverNfe(env, ped, quem, corpo.motivo);
+  if (qual === 'nfe_devolver') return devolverNfe(env, ped, quem, corpo.motivo, corpo.recebido);
   if (qual === 'nfe_cancelar') return cancelarNfe(env, ped, quem, corpo.motivo);
   if (qual === 'etiqueta') return gerarEtiqueta(env, request, ped, quem);
   if (qual === 'etiqueta_manual') {                                // etiqueta comprada fora (Frenet): só registra o rastreio
