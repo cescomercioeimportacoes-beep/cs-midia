@@ -64,8 +64,15 @@ async function gerarEtiqueta(env, request, ped, quem) {
     }
     const pago = await sf(env, '/api/v0/checkout', {orders: [id]});
     const linha = pago && pago.purchase && pago.purchase.orders && pago.purchase.orders[0];
+    // a SuperFrete leva alguns segundos para emitir a etiqueta depois do pagamento: espera ficar 'released'
+    let info = null;
+    for (let t = 0; t < 8; t++) {
+      try { info = await sf(env, `/api/v0/order/info/${id}`, null, 'GET'); } catch { info = null; }
+      if (info && ['released', 'posted', 'delivered'].includes(info.status)) break;
+      await new Promise((ok) => setTimeout(ok, 2500));
+    }
     const imp = await sf(env, '/api/v0/tag/print', {orders: [id]});
-    const rastreio = (linha && (linha.tracking || linha.self_tracking)) || null;
+    const rastreio = (linha && (linha.tracking || linha.self_tracking)) || (info && (info.tracking || info.self_tracking)) || null;
     const r = await mudar(env, ped.id, ['nf_emitida'], "status='etiqueta_gerada', etiqueta_url=?, rastreio=COALESCE(?,rastreio)", imp.url, rastreio);
     if (!r.meta.changes) return json({erro: 'O pedido mudou de status. Atualize a página.'}, 409);
     await evento(env, ped.id, quem, 'etiqueta gerada', id);
