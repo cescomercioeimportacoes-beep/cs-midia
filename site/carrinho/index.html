@@ -144,7 +144,7 @@ async function calcularFrete() {
 }
 function escolher(i) { escolhido = frete.opcoes[i]; desenhar(); }
 function campo(id) { return $(id).value.trim(); }
-let enviando = false;
+let enviando = false, redirecionando = false;
 async function concluir() {
   if (enviando) return;
   const erro = (m) => { $('msgerro').innerHTML = `<p class="erro">${m}</p>`; };
@@ -168,13 +168,16 @@ async function concluir() {
     const d = await r.json();
     if (!r.ok) return erro(esc(d.erro || 'Não consegui registrar o pedido. Tente de novo.'));
     CS.gravar({});
+    if (d.pagar_url) {
+      // vai direto para o pagamento, sem janela intermediária; o botão fica travado até a página trocar
+      redirecionando = true; bt.innerHTML = '<span class="giro"></span> Abrindo o pagamento...';
+      location.href = d.pagar_url; return;
+    }
     $('mcod').textContent = d.codigo;
-    if (d.pagar_url) { $('abrir').href = d.pagar_url; $('abrir').style.display = ''; $('mmsg').textContent = 'Toque em "Pagar agora" para pagar com Pix ou cartão.'; }
-    else $('mmsg').textContent = 'Vamos enviar as instruções de pagamento para o seu e-mail em instantes.' + (WHATSAPP ? ' Dúvidas? Chame no WhatsApp.' : '');
+    $('mmsg').textContent = 'Vamos enviar as instruções de pagamento para o seu e-mail em instantes.' + (WHATSAPP ? ' Dúvidas? Chame no WhatsApp.' : '');
     $('modal').style.display = 'flex';
-    if (d.pagar_url) location.href = d.pagar_url;
   } catch (e) { erro('Sem conexão. Confira a internet e tente de novo.'); }
-  finally { enviando = false; bt.disabled = false; bt.textContent = 'Concluir pedido'; }
+  finally { if (!redirecionando) { enviando = false; bt.disabled = false; bt.textContent = 'Concluir pedido'; } }
 }
 // Máscaras: o cliente digita só números; o campo formata sozinho e não aceita mais dígitos que o padrão
 const soNum = (t) => String(t || '').replace(/\D/g, '');
