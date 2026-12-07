@@ -149,7 +149,9 @@ summary{cursor:pointer;font-weight:700}details p{color:#444;margin-top:8px}
 .rodape b{color:#fff;display:block;margin-bottom:6px;font-family:Montserrat,sans-serif}
 .rodape a{color:#e6e6e6;text-decoration:none;display:block;margin:4px 0}
 .rodape img{height:52px;width:auto;border-radius:8px;margin-bottom:8px}
-.copy{border-top:1px solid #2a2a2a;margin-top:22px;padding-top:14px;font-size:.8rem;color:#8a8a8a}
+.copy{border-top:1px solid #2a2a2a;margin-top:22px;padding-top:14px;font-size:.8rem;color:#8a8a8a;line-height:1.7}
+.copy-links{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px 22px}.copy-links a{display:inline;margin:0;color:#e6e6e6}
+.rodape .copy a{display:inline}
 
 /* aviso "adicionado" e janela do pedido */
 #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);background:var(--preto);color:#fff;padding:13px 16px;border-radius:14px;

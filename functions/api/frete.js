@@ -38,11 +38,11 @@ export async function onRequestPost({request, env}) {
   const minimo = 100;  // frete grátis acima de R$ 100 para todo o Brasil (só varejo; decidido em 30/11/2026)
   if (subtotal > minimo && !atacado) return json({gratis: true, subtotal, sp, minimo, atacado});
 
-  if ((!env.SUPERFRETE_TOKEN && !env.FRENET_TOKEN) || !env.CEP_ORIGEM) return json({erro: 'Calculadora em manutenção. Chame a gente no direct!'}, 503);
+  if ((!env.SUPERFRETE_TOKEN && !env.FRENET_TOKEN) || !env.CEP_ORIGEM) return json({erro: 'Calculadora em manutenção. Chame a gente no WhatsApp!'}, 503);
   let opcoes;   // as 5 mais baratas entre SuperFrete e Frenet (cotação em lib.js, a mesma do pedido)
   try { opcoes = (await cotar(env, cep, produtos, subtotal)).map(({opcao, servico, empresa, preco, prazo}) => ({opcao, servico, empresa, preco, prazo})); }
-  catch { return json({erro: 'Não consegui calcular agora. Confira o CEP ou chame a gente no direct.'}, 502); }
-  if (!opcoes.length) return json({erro: 'Nenhuma transportadora atende esse CEP com esses produtos. Chame a gente no direct.'}, 404);
+  catch { return json({erro: 'Não consegui calcular agora. Confira o CEP ou chame a gente no WhatsApp.'}, 502); }
+  if (!opcoes.length) return json({erro: 'Nenhuma transportadora atende esse CEP com esses produtos. Chame a gente no WhatsApp.'}, 404);
   return json({gratis: false, subtotal, sp, minimo, atacado, falta: Math.round((minimo - subtotal + 0.01) * 100) / 100, opcoes});
 }
 
