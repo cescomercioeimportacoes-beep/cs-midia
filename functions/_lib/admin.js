@@ -73,7 +73,7 @@ async function gerarEtiqueta(env, request, ped, quem) {
   } catch (e) {
     await evento(env, ped.id, quem, 'erro na etiqueta', String(e.message).slice(0, 200));
     const msg = e.status === 409 ? 'Sem saldo na carteira do SuperFrete. Adicione saldo e tente de novo.' : `SuperFrete recusou: ${e.message}${e.detalhe ? ' (' + e.detalhe + ')' : ''}`;
-    return json({erro: msg}, 502);
+    return json({erro: msg}, 422);
   }
 }
 
@@ -91,7 +91,7 @@ async function emitirNfe(env, ped, quem) {
   } catch (e) {
     await env.DB.prepare("UPDATE pedidos SET nfe_status='erro', nfe_erro=? WHERE id=?").bind(`Não consegui acionar a emissão (${e.message}).`, ped.id).run();
     await evento(env, ped.id, quem, 'erro ao acionar a NF-e', String(e.message).slice(0, 200));
-    return json({erro: 'Não consegui acionar a emissão. Tente de novo ou registre a NF à mão.'}, 502);
+    return json({erro: 'Não consegui acionar a emissão. Tente de novo ou registre a NF à mão.'}, 422);
   }
   await evento(env, ped.id, quem, 'emissão da NF-e solicitada'); return json({ok: true});
 }
@@ -113,7 +113,7 @@ async function cancelarNfe(env, ped, quem, justificativa) {
     if (!resp.ok) throw new Error(`GitHub ${resp.status}`);
   } catch (e) {
     await env.DB.prepare("UPDATE pedidos SET nfe_status=?, nfe_erro=? WHERE id=?").bind(ped.nfe_status, `Não consegui acionar o cancelamento (${e.message}).`, ped.id).run();
-    return json({erro: 'Não consegui acionar o cancelamento. Tente de novo.'}, 502);
+    return json({erro: 'Não consegui acionar o cancelamento. Tente de novo.'}, 422);
   }
   await evento(env, ped.id, quem, 'cancelamento da NF-e solicitado', just); return json({ok: true});
 }
@@ -140,7 +140,7 @@ async function devolverNfe(env, ped, quem, motivo, recebido) {
     if (!resp.ok) throw new Error(`GitHub ${resp.status}`);
   } catch (e) {
     await env.DB.prepare("UPDATE pedidos SET dev_status='erro', dev_erro=? WHERE id=?").bind(`Não consegui acionar a devolução (${e.message}).`, ped.id).run();
-    return json({erro: 'Não consegui acionar a devolução. Tente de novo.'}, 502);
+    return json({erro: 'Não consegui acionar a devolução. Tente de novo.'}, 422);
   }
   await evento(env, ped.id, quem, 'devolução solicitada', mot); return json({ok: true});
 }
@@ -187,7 +187,7 @@ async function acao(env, request, ped, qual, quem) {
     if (ped.nfe_status === 'autorizada' || ped.nfe_status === 'cancelando') return json({erro: 'Antes de cancelar o pedido, cancele a NF-e (até 24 h) ou faça a devolução (até 7 dias).'}, 409);
     if (ped.etiqueta_id) {
       try { await sf(env, '/api/v0/order/cancel', {order: {id: ped.etiqueta_id, description: motivo}}); }
-      catch (e) { return json({erro: `Não consegui cancelar a etiqueta no SuperFrete: ${e.message}`}, 502); }
+      catch (e) { return json({erro: `Não consegui cancelar a etiqueta no SuperFrete: ${e.message}`}, 422); }
     }
     await env.DB.prepare("UPDATE pedidos SET status='cancelado', obs=? WHERE id=?").bind(motivo, ped.id).run();
     await evento(env, ped.id, quem, 'cancelado', motivo);
