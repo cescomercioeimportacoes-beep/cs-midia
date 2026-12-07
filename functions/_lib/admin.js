@@ -218,6 +218,11 @@ export async function tratar(request, env, rota) {
   }
   const ped = rota[1] && await env.DB.prepare('SELECT * FROM pedidos WHERE codigo=?').bind(rota[1]).first();
   if (!ped) return json({erro: 'Pedido não encontrado.'}, 404);
+  if (rota.length === 3 && request.method === 'GET' && rota[2] === 'etiqueta') {   // link de impressão sempre novo (o guardado pode ter sido pedido antes da etiqueta sair)
+    if (!ped.etiqueta_id) return json({erro: 'Este pedido ainda não tem etiqueta.'}, 404);
+    try { const imp = await sf(env, '/api/v0/tag/print', {orders: [ped.etiqueta_id]}); return Response.redirect(imp.url, 302); }
+    catch (e) { return json({erro: `SuperFrete recusou: ${e.message}`}, 422); }
+  }
   if (rota.length === 3 && request.method === 'GET' && (rota[2] === 'nfe.pdf' || rota[2] === 'nfe.xml' || rota[2] === 'devolucao.pdf')) {   // DANFE e XML da nota autorizada (e DANFE da devolução)
     const dado = rota[2] === 'devolucao.pdf' ? ped.dev_pdf : rota[2] === 'nfe.pdf' ? ped.nfe_pdf : ped.nfe_xml;
     if (!dado) return json({erro: 'Sem arquivo da NF-e.'}, 404);
