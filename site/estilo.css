@@ -14,12 +14,12 @@ img{max-width:100%;display:block}
 .topo{background:var(--preto);position:sticky;top:0;z-index:30;box-shadow:0 2px 12px rgba(0,0,0,.25)}
 .topo-in{display:flex;align-items:center;gap:18px;height:66px}
 .topo .marca img{height:46px;width:auto;border-radius:8px}
-.topo nav{display:flex;gap:18px;margin-left:auto}
-.topo nav a{color:#ddd;text-decoration:none;font-weight:600;font-size:.95rem}
+.topo nav{display:flex;gap:28px;margin-left:22px}
+.topo nav a{color:#eee;text-decoration:none;font-weight:600;font-size:1.1rem}
 .topo nav a:hover{color:var(--amarelo)}
-.topo .cart{position:relative;display:flex;align-items:center;gap:8px;background:var(--amarelo);color:var(--preto);text-decoration:none;font-weight:800;padding:9px 14px;border-radius:999px}
+.topo .cart{margin-left:auto;position:relative;display:flex;align-items:center;gap:8px;background:var(--amarelo);color:var(--preto);text-decoration:none;font-weight:800;padding:9px 14px;border-radius:999px}
 .n-carrinho{display:none;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--preto);color:var(--amarelo);font-size:.78rem}
-@media(max-width:620px){.topo nav a:not(.acomp){display:none}.topo nav a.acomp{font-size:.85rem}.topo .cart{margin-left:auto}}
+@media(max-width:620px){.topo nav a:not(.acomp){display:none}.topo nav{margin-left:12px}.topo nav a.acomp{font-size:.9rem}.topo .cart{margin-left:auto}}
 
 /* botões */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:800;font-family:Montserrat,Inter,sans-serif;
