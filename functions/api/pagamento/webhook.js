@@ -3,7 +3,7 @@
 // perguntamos à InfinitePay (payment_check) se foi pago e quanto. Só marca "pago" se o valor bater com o do pedido.
 import {json} from '../../_lib/loja.js';
 import {conferirPagamento} from '../../_lib/pagamento.js';
-import {avisar} from '../../_lib/email.js';
+import {avisar, avisarOperacional} from '../../_lib/email.js';
 
 export async function onRequestPost({request, env}) {
   if (!env.DB || !env.INFINITEPAY_HANDLE) return json({erro: 'não configurado'}, 503);
@@ -26,6 +26,7 @@ export async function onRequestPost({request, env}) {
   if (r.meta.changes) {
     await env.DB.prepare("INSERT INTO eventos (pedido_id,quem,acao,detalhe) VALUES (?,?,?,?)").bind(ped.id, 'InfinitePay', 'pagamento confirmado', c.forma).run();
     await avisar(env, ped.id, 'pago');                       // e-mail ao cliente (não derruba o fluxo se falhar)
+    await avisarOperacional(env, ped.id);                    // e-mail ao operacional: pedido novo para preparar
   }
   return json({ok: true});
 }

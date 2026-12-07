@@ -52,3 +52,24 @@ export async function avisar(env, pedidoId, tipo) {
     return r.ok;
   } catch { return false; }
 }
+
+// Aviso de pedido novo (pago) para o operacional. Variável no Cloudflare: EMAIL_OPERACIONAL (um ou mais e-mails separados por vírgula).
+// Sem dados do comprador: só código, itens e valor. Nunca derruba o fluxo.
+export async function avisarOperacional(env, pedidoId) {
+  try {
+    if (!env.RESEND_API_KEY || !env.EMAIL_OPERACIONAL) return false;
+    const para = String(env.EMAIL_OPERACIONAL).split(',').map((e) => e.trim()).filter((e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
+    if (!para.length) return false;
+    const p = await env.DB.prepare('SELECT codigo,total_c,servico_nome FROM pedidos WHERE id=?').bind(pedidoId).first();
+    if (!p) return false;
+    const itens = (await env.DB.prepare('SELECT nome,qtd FROM itens WHERE pedido_id=?').bind(pedidoId).all()).results;
+    const texto = ['Novo pedido pago: ' + p.codigo, '', ...itens.map((i) => `${i.qtd} x ${i.nome}`), '', `Total: ${R(p.total_c)}` + (p.servico_nome ? ` · Envio: ${p.servico_nome}` : ''), '', 'Abra o painel de pedidos, emita a NF-e e gere a etiqueta.'].join('\n');
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST', headers: {'Authorization': `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json', 'Idempotency-Key': `${p.codigo}-operacional`},
+      body: JSON.stringify({from: env.EMAIL_DE || DE_PADRAO, to: para, subject: `Novo pedido pago – ${p.codigo}`, text: texto}),
+    });
+    await env.DB.prepare('INSERT INTO eventos (pedido_id,quem,acao,detalhe) VALUES (?,?,?,?)')
+      .bind(pedidoId, 'sistema', r.ok ? 'aviso ao operacional enviado' : 'falha no aviso ao operacional', r.ok ? 'e-mail' : `erro ${r.status}`).run();
+    return r.ok;
+  } catch { return false; }
+}

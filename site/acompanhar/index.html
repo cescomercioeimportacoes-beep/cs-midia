@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Acompanhar pedido – C&amp;S Ferramentas</title>
+<meta name="description" content="Acompanhar pedido">
+<link rel="canonical" href="https://cescomercioeimportacoes.com.br/acompanhar/">
+<meta property="og:type" content="website"><meta property="og:title" content="Acompanhar pedido – C&amp;S Ferramentas">
+<meta property="og:description" content="Acompanhar pedido"><meta property="og:image" content="https://cescomercioeimportacoes.com.br/logo.jpg">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap">
+<link rel="stylesheet" href="/estilo.css?v=b11022e1">
+<script src="/loja.js?v=b11022e1" defer></script>
+</head><body>
+<div class="aviso-topo"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg> Frete grátis acima de R$ 100 para todo o Brasil</div>
+<header class="topo"><div class="wrap topo-in">
+  <a class="marca" href="/"><img src="/logo-faixa.png" alt="C&amp;S Comércio e Importações"></a>
+  <nav><a href="/">Início</a><a href="/catalogo/">Produtos</a><a href="https://www.instagram.com/ces_comercio_e_importacoes/">Instagram</a></nav>
+  <a class="cart" href="/carrinho/"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg><span class="txt">Carrinho</span> <span class="n-carrinho">0</span></a>
+</div></header>
+<main>
+<div class="wrap" style="max-width:760px;padding:24px 0"><h1 class="tit" style="font-size:1.7rem;margin-bottom:12px">Acompanhar pedido</h1>
+<p>Digite o código do seu pedido (começa com CS, está no e-mail de confirmação) e o CPF ou CNPJ usado na compra.</p>
+<div style="max-width:420px;margin-top:14px">
+<label for="ac-cod"><b>Código do pedido</b></label><input class="campo" id="ac-cod" placeholder="CS0612-ABCDE" autocomplete="off" maxlength="24">
+<label for="ac-doc"><b>CPF ou CNPJ</b></label><input class="campo" id="ac-doc" inputmode="numeric" placeholder="Somente números" autocomplete="off" maxlength="18">
+<button class="btn btn-am" id="ac-bt" style="margin-top:12px" onclick="acompanhar()">Ver andamento</button>
+<div id="ac-res" style="margin-top:18px"></div></div>
+<script>
+const $a=(i)=>document.getElementById(i), esc=(t)=>String(t==null?'':t).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const q=new URLSearchParams(location.search).get('pedido'); if(q&&/^CS[0-9A-Za-z-]{4,20}$/.test(q)) $a('ac-cod').value=q.toUpperCase();
+const mascDoc=(t)=>{const d=t.replace(/\D/g,'').slice(0,14);return d.length<=11?d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2'):d.replace(/(\d{2})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1/$2').replace(/(\d{4})(\d{1,2})$/,'$1-$2')};
+$a('ac-doc').addEventListener('input',(e)=>{e.target.value=mascDoc(e.target.value)});
+async function acompanhar(){
+  const res=$a('ac-res'), bt=$a('ac-bt'); res.innerHTML=''; bt.disabled=true;
+  try{
+    const r=await fetch('/api/acompanhar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({codigo:$a('ac-cod').value,documento:$a('ac-doc').value})});
+    const d=await r.json().catch(()=>({erro:'Não consegui consultar agora. Tente de novo.'}));
+    if(!r.ok){res.innerHTML='<p class="erro">'+esc(d.erro||'Erro')+'</p>';return}
+    if(d.cancelado){res.innerHTML='<p><b>Pedido '+esc(d.codigo)+'</b><br>Este pedido foi cancelado. Dúvidas? Fale com a gente no WhatsApp.</p>';return}
+    let h='<p><b>Pedido '+esc(d.codigo)+'</b></p>';
+    if(!d.pago) h+='<p>Ainda não recebemos a confirmação do pagamento. Se você pagou no Pix, pode levar alguns minutos.</p>';
+    else h+='<ol style="list-style:none;padding:0;margin:8px 0">'+d.etapas.map((e)=>'<li style="padding:6px 0">'+(e.feito?'✅':'⚪')+' '+(e.feito?'<b>'+esc(e.nome)+'</b>':'<span style="color:#888">'+esc(e.nome)+'</span>')+'</li>').join('')+'</ol>';
+    if(d.status==='enviado'){
+      h+=d.rastreio?'<p>Código de rastreio'+(d.transportadora?' ('+esc(d.transportadora)+')':'')+':<br><b style="font-size:1.2rem;user-select:all">'+esc(d.rastreio)+'</b><br><span class="aviso">Acompanhe no site da transportadora. O código pode levar algumas horas para aparecer lá depois da postagem.</span></p>':'<p>Seu pedido foi postado. O código de rastreio aparece aqui e chega por e-mail assim que estiver disponível.</p>';
+      if(d.prazo)h+='<p class="aviso">Prazo de entrega: até '+esc(d.prazo)+' dias úteis.</p>';
+    }
+    res.innerHTML=h;
+  }catch(e){res.innerHTML='<p class="erro">Sem conexão. Confira a internet e tente de novo.</p>'}
+  finally{bt.disabled=false}
+}
+['ac-cod','ac-doc'].forEach((i)=>$a(i).addEventListener('keydown',(e)=>{if(e.key==='Enter')acompanhar()}));
+</script></div>
+</main>
+<footer class="rodape"><div class="wrap">
+  <div class="rodape-in">
+    <div><img src="/logo-faixa.png" alt="C&amp;S"><p>Ferramentas de qualidade com preço de atacado para obra, marcenaria, elétrica e limpeza pesada.
+      Envio para todo o Brasil.</p></div>
+    <div><b>Loja</b><a href="/catalogo/">Todos os produtos</a><a href="/carrinho/">Carrinho</a>
+      <a href="/catalogo/catalogo-cs.pdf">Catálogo em PDF</a></div>
+    <div><b>Atendimento</b><a href="https://wa.me/551152960325">WhatsApp</a><a href="mailto:cescomercioeimportacoes@gmail.com">cescomercioeimportacoes@gmail.com</a><a href="https://www.instagram.com/ces_comercio_e_importacoes/">Instagram @ces_comercio_e_importacoes</a>
+      <span>Pagamento: Pix ou cartão em até 12x</span></div>
+  </div>
+  <div class="copy"><div>© C&amp;S COMERCIO E IMPORTACOES LTDA · CNPJ 67.944.970/0001-16</div><div>Rua São Jorge, 68 – Parque São Jorge – São Paulo/SP – CEP 03087-000</div><div class="copy-links"><a href="/privacidade/">Política de Privacidade</a><a href="/trocas/">Trocas, devoluções e entrega</a></div></div>
+</div></footer>
+<a class="wa-flut" href="https://wa.me/551152960325?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20C%26S%20e%20queria%20tirar%20uma%20d%C3%BAvida." aria-label="Falar no WhatsApp"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg><span>Fale com a gente</span></a>
+</body></html>

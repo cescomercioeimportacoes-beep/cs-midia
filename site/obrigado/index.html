@@ -23,8 +23,8 @@
 <div class="wrap" style="max-width:760px;padding:24px 0"><h1 class="tit" style="font-size:1.7rem;margin-bottom:12px">Obrigado pela compra!</h1>
 <p>Recebemos o seu pedido <b id="cod"></b>. Assim que o pagamento for confirmado, preparamos o envio e mandamos a nota fiscal e o rastreio por e-mail.</p>
 <p>Pagou no Pix e ainda não apareceu? Pode levar alguns minutos. Guarde o código do pedido para falar com a gente.</p>
-<p><a class="btn btn-am" href="/">Voltar para a loja</a></p>
-<script>const c=new URLSearchParams(location.search).get('pedido');if(c&&/^CS[0-9A-Z-]{4,12}$/.test(c))document.getElementById('cod').textContent=c;try{localStorage.removeItem('cs_carrinho')}catch(e){}</script></div>
+<p style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-am" id="acomp" href="/acompanhar/">Acompanhar meu pedido</a> <a class="btn" style="background:#fff;border:1.5px solid #d6d6d0" href="/">Voltar para a loja</a></p>
+<script>const c=new URLSearchParams(location.search).get('pedido');if(c&&/^CS[0-9A-Z-]{4,12}$/.test(c)){document.getElementById('cod').textContent=c;document.getElementById('acomp').href='/acompanhar/?pedido='+c}try{localStorage.removeItem('cs_carrinho')}catch(e){}</script></div>
 </main>
 <footer class="rodape"><div class="wrap">
   <div class="rodape-in">
