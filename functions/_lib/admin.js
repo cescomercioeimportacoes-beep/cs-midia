@@ -181,7 +181,10 @@ async function acao(env, request, ped, qual, quem) {
     await evento(env, ped.id, quem, 'etiqueta registrada (Frenet, manual)', rastreio); return json({ok: true});
   }
   if (qual === 'enviado') {
-    const rastreio = limpa(corpo.rastreio, 40) || null;
+    let rastreio = limpa(corpo.rastreio, 40) || null;
+    if (!rastreio && !ped.rastreio && ped.etiqueta_id) {              // o código só sai depois que a transportadora gera a etiqueta: busca agora
+      try { const i = await sf(env, `/api/v0/order/info/${ped.etiqueta_id}`, null, 'GET'); rastreio = limpa(i && (i.tracking || i.self_tracking), 40) || null; } catch {}
+    }
     const r = await mudar(env, ped.id, ['etiqueta_gerada'], "status='enviado', enviado_em=datetime('now'), rastreio=COALESCE(?,rastreio)", rastreio);
     if (!r.meta.changes) return json({erro: 'Gere a etiqueta antes de marcar como enviado.'}, 409);
     await evento(env, ped.id, quem, 'marcado como enviado', rastreio); await avisar(env, ped.id, 'enviado'); return json({ok: true});
